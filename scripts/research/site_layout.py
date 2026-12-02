@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 REPOSITORY = 'https://github.com/charlottecrocicchia/martian-dichotomy'
-VERSION = '20261203'
+VERSION = '20261204'
 BASE_STYLES = ('research.css', 'workspace.css')
 STYLESHEET = f'/assets/site.css?v={VERSION}'
 SITE_SCRIPT = f'<script defer src="/assets/site.js?v={VERSION}"></script>'
@@ -34,6 +34,7 @@ def head(title, styles=(), scripts=''):
     """Document head shared by every generated page: one title form, one stylesheet order."""
     links = ''.join(f'<link rel="stylesheet" href="/assets/{name}?v={VERSION}">' for name in (*BASE_STYLES, *styles))
     return (f'<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<meta name="theme-color" content="#f1f4f6"><link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>'
             f'<title>{title} · Martian Dichotomy</title>{links}<link rel="stylesheet" href="{STYLESHEET}">{SITE_SCRIPT}{scripts}</head>')
 
 

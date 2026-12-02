@@ -1,5 +1,15 @@
 # Change log
 
+## 2 December 2026 — Map-sheet design and meridian transect
+
+No numerical result, protocol or saved output changed. Verdict wording is unchanged.
+
+- New visual design: a cool map-sheet background, navy ink for all interface elements, and colour reserved for data (rust for the south, blue for the north, ochre for conditional results).
+- Typography: Archivo for titles, interface and charts, Source Serif 4 for long notes. Both are bundled in `web/fonts/` under the SIL Open Font License, so the site still works offline.
+- A margin beside the map and beside every study states, always in the same order, what is a measured or published input, what is a model output and what is interpretation.
+- **The question** is organised in five chapters. Its map gains a meridian transect: drag on the map or use the slider to read field strength, elevation and crustal thickness from pole to pole along one meridian. It is a plain read of one column of the stored display grid (`research/data/atlas.json`); nothing is recomputed, and the means shown are unweighted along that meridian. The grid holds field magnitude only, not the radial component.
+- Accessibility pass: visible keyboard focus everywhere, slider and table alternatives to the drag gesture, reduced-motion respected by the single load animation, shareable `?meridian=` links.
+
 ## 2 December 2026 — Five views, interactive evidence and search
 
 No numerical result, protocol or saved output changed. Verdict wording is unchanged.

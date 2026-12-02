@@ -305,38 +305,187 @@
       ticks: {ticksuffix: ' km'}, caption: 'Crustal thickness model with equal density (2,900 kg/m³) on both sides (Wieczorek et al. 2022 family). Test 6 shows how much this contrast depends on density.'})
   };
 
+  const latLabel = value => `${Math.abs(Math.round(value))}°${value > 0 ? 'N' : value < 0 ? 'S' : ''}`;
+  const mean = values => values.reduce((sum, v) => sum + v, 0) / (values.length || 1);
+
   function homeMap(figure) {
     const plot = $('#homeMap', figure), caption = $('#homeMapCaption', figure), buttons = $$('[data-layer]', figure);
+    const slider = $('#meridian', figure), output = $('#meridianValue', figure), profile = $('#transectPlot', figure), readout = $('#transectReadout', figure),
+      tools = $('#transectTools', figure), toggle = $('#transectTableToggle', figure), tableBox = $('#transectTable', figure);
     fetch('/research/files/data/atlas.json').then(response => response.json()).then(atlas => {
       const lon = atlas.boundary.map(p => ((p[0] % 360) + 360) % 360), lat = atlas.boundary.map(p => p[1]);
       const bx = [], by = [];
       lon.forEach((value, i) => { if (i && Math.abs(value - lon[i - 1]) > 180) { bx.push(null); by.push(null); } bx.push(value); by.push(lat[i]); });
+      const asked = Number(new URLSearchParams(location.search).get('meridian'));
+      if (slider && asked >= 1 && asked <= 359) slider.value = String(asked);
+      let current = 'magnetic-150', meridian = slider ? Number(slider.value) : 191, frame = 0, spoken = 0, linked = 0;
+      const meridianShape = () => ({type: 'line', x0: meridian, x1: meridian, y0: -90, y1: 90, line: {color: c.ink, width: 2}});
+
       function draw(name) {
-        const layer = LAYERS[name](atlas);
+        current = name;
+        const layer = LAYERS[name](atlas), narrow = plot.clientWidth < 560;
+        const bar = narrow ? {orientation: 'h', thickness: 8, len: 0.8, y: -0.2, yanchor: 'top'} : {thickness: 10, len: 0.8};
         const traces = [
           {type: 'heatmap', x: atlas.longitude, y: atlas.latitude, z: layer.z, customdata: layer.raw, colorscale: layer.scale, zmin: layer.min, zmax: layer.max, zsmooth: false,
-            colorbar: Object.assign({thickness: 10, len: 0.8, outlinewidth: 0, tickfont: {size: 11, color: c.ink2}}, layer.ticks),
+            colorbar: Object.assign({outlinewidth: 0, tickfont: {size: 11, color: c.ink2}}, bar, layer.ticks),
             hovertemplate: `%{y:.0f}°, %{x:.0f}°E<br><b>%{customdata:.3~g} ${layer.unit}</b><extra></extra>`},
           {type: 'scatter', mode: 'lines', x: bx, y: by, line: {color: c.boundary, width: 2, dash: 'dash'}, hoverinfo: 'skip', name: 'Dichotomy boundary'}
         ];
         const layout = MD.layout({
-          margin: {l: 44, r: 8, t: 8, b: 36}, showlegend: false, dragmode: 'pan',
-          xaxis: MD.axis({range: [0, 360], dtick: 60, ticksuffix: '°E', showgrid: false, constrain: 'domain'}),
-          yaxis: MD.axis({range: [-90, 90], dtick: 30, ticksuffix: '°', showgrid: false, scaleanchor: 'x', scaleratio: 1, constrain: 'domain'}),
+          margin: narrow ? {l: 36, r: 6, t: 4, b: 64} : {l: 44, r: 8, t: 8, b: 36}, showlegend: false, dragmode: false,
+          xaxis: MD.axis({range: [0, 360], dtick: narrow ? 90 : 60, tickangle: 0, ticksuffix: '°E', showgrid: false, constrain: 'domain', fixedrange: true}),
+          yaxis: MD.axis({range: [-90, 90], dtick: 30, ticksuffix: '°', showgrid: false, scaleanchor: 'x', scaleratio: 1, constrain: 'domain', fixedrange: true}),
+          shapes: slider ? [meridianShape()] : [],
           annotations: [
-            {x: 180, y: 66, text: '<b>NORTHERN LOWLANDS</b>', showarrow: false, font: {size: 12, color: c.boundary}},
-            {x: 180, y: -78, text: '<b>SOUTHERN HIGHLANDS</b>', showarrow: false, font: {size: 12, color: c.surface}}]
+            {x: 180, y: 66, text: '<b>Northern lowlands</b>', showarrow: false, font: {size: 12.5, color: c.boundary}},
+            {x: 180, y: -78, text: '<b>Southern highlands</b>', showarrow: false, font: {size: 12.5, color: c.surface}}]
         });
         plot.classList.add('is-live');
-        Plotly.react(plot, traces, layout, Object.assign({}, MD.config, {scrollZoom: false}));
+        Plotly.react(plot, traces, layout, Object.assign({}, MD.config, {scrollZoom: false, displayModeBar: false}));
         caption.textContent = layer.caption;
         for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.layer === name));
+        if (slider) transect();
       }
+
+      // The transect is a plain read of one stored grid column: no smoothing, no new quantity.
+      function transect() {
+        const column = Math.max(0, Math.min(atlas.longitude.length - 1, Math.round((meridian - atlas.longitude[0]) / (atlas.longitude[1] - atlas.longitude[0]))));
+        const altitude = current === 'magnetic-400' ? '400' : '150';
+        let nearest = 0;
+        lon.forEach((value, i) => { if (Math.abs(value - meridian) < Math.abs(lon[nearest] - meridian)) nearest = i; });
+        const edge = lat[nearest];
+        const panels = [
+          {title: `Modelled field at ${altitude} km (nT, log scale)`, values: atlas.magnetic_nT[altitude], unit: 'nT', axis: {type: 'log'}},
+          {title: 'Elevation (km)', values: atlas.topography_km, unit: 'km', axis: {}},
+          {title: 'Modelled crustal thickness (km)', values: atlas.crust_km['2900'], unit: 'km', axis: {rangemode: 'tozero'}}
+        ];
+        const lats = atlas.latitude, traces = [], stats = {north: [], south: []};
+        // The first southern cell is repeated in the northern segment so the two lines meet.
+        const south = lats.map((value, i) => i).filter(i => lats[i] < edge), north = lats.map((value, i) => i).filter(i => lats[i] >= edge);
+        const join = south.length ? [south[south.length - 1], ...north] : north;
+        panels.forEach((panel, p) => {
+          const value = i => panel.values[i][column];
+          for (const [side, rows, drawn] of [['north', north, join], ['south', south, south]]) {
+            stats[side].push(mean(rows.map(value)));
+            traces.push({type: 'scatter', mode: 'lines', name: side === 'north' ? 'North of the boundary' : 'South of the boundary', legendgroup: side, showlegend: p === 0,
+              x: drawn.map(i => lats[i]), y: drawn.map(value), yaxis: p ? `y${p + 1}` : 'y', line: {color: c[side], width: 2},
+              hovertemplate: `%{x:.0f}° latitude<br><b>%{y:.3~g} ${panel.unit}</b><extra>${panel.title.split(' (')[0]}</extra>`});
+          }
+        });
+        const gap = 0.09, height = (1 - 2 * gap) / 3;
+        const layout = MD.layout({
+          height: 490, margin: {l: 48, r: 14, t: 58, b: 46}, hovermode: 'x unified', hoverlabel: {bgcolor: c.surface, bordercolor: c.line, font: {color: c.ink, size: 12}},
+          legend: {orientation: 'h', y: 1.07, yanchor: 'bottom', x: 0, xanchor: 'left', font: {color: c.ink2}},
+          xaxis: MD.axis({range: [90, -90], tickvals: [90, 60, 30, 0, -30, -60, -90], ticktext: ['90°N', '60°N', '30°N', '0°', '30°S', '60°S', '90°S'],
+            title: {text: `Latitude along ${Math.round(meridian)}°E, north pole on the left`, font: {size: 12.5}}, fixedrange: true, anchor: 'y3'}),
+          shapes: [{type: 'line', xref: 'x', yref: 'paper', x0: edge, x1: edge, y0: 0, y1: 1, line: {color: c.boundary, width: 1.5, dash: 'dot'}}],
+          annotations: panels.map((panel, p) => ({xref: 'paper', yref: 'paper', x: 0, xanchor: 'left', y: 1 - p * (height + gap), yanchor: 'bottom', showarrow: false, text: panel.title, font: {size: 12.5, color: c.ink}}))
+            .concat([{x: edge, xref: 'x', yref: 'paper', y: 0, yanchor: 'bottom', xanchor: 'left', xshift: 5, showarrow: false, text: `boundary, ${latLabel(edge)}`, font: {size: 11.5, color: c.ink2}}])
+        });
+        panels.forEach((panel, p) => {
+          layout[p ? `yaxis${p + 1}` : 'yaxis'] = MD.axis(Object.assign({domain: [1 - p * (height + gap) - height, 1 - p * (height + gap)], fixedrange: true, nticks: 4, anchor: 'x'}, panel.axis));
+        });
+        Plotly.react(profile, traces, layout, Object.assign({}, MD.config, {displayModeBar: false}));
+        output.textContent = `${Math.round(meridian)}°E`;
+        clearTimeout(spoken);
+        spoken = setTimeout(() => {
+          if (!tableBox.hidden) {
+            const table = el('table'), thead = el('thead'), head = el('tr'), body = el('tbody');
+            for (const title of ['Latitude', 'Side', ...panels.map(panel => panel.title.replace(', log scale', ''))]) head.append(el('th', {scope: 'col'}, title));
+            for (let i = lats.length - 1; i >= 0; i--) {
+              const row = el('tr');
+              row.append(el('th', {scope: 'row'}, latLabel(lats[i])), el('td', {}, lats[i] >= edge ? 'North' : 'South'), ...panels.map(panel => el('td', {}, format(panel.values[i][column]))));
+              body.append(row);
+            }
+            thead.append(head);
+            table.append(el('caption', {class: 'visually-hidden'}, `Values along ${Math.round(meridian)}°E`), thead, body);
+            tableBox.replaceChildren(table);
+          }
+          const side = (label, key) => {
+            const part = el('span');
+            part.append(el('span', {class: `swatch ${key}`}), el('b', {}, `${label} of ${latLabel(edge)}: `),
+              `field ${stats[key][0].toLocaleString("en", {maximumSignificantDigits: 3})}\u00a0nT, elevation ${format(Math.round(stats[key][1] * 10) / 10)}\u00a0km, crust ${format(Math.round(stats[key][2]))}\u00a0km`);
+            return part;
+          };
+          readout.replaceChildren(el('span', {class: 'readout-lead'}, `Unweighted means along ${Math.round(meridian)}°E:`), side('North', 'north'), side('South', 'south'));
+        }, 200);
+      }
+
+      function setMeridian(value) {
+        meridian = Math.max(1, Math.min(359, value));
+        if (slider.value !== String(Math.round(meridian))) slider.value = String(meridian);
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => { Plotly.relayout(plot, {shapes: [meridianShape()]}); transect(); });
+        clearTimeout(linked);
+        linked = setTimeout(() => {
+          const url = new URL(location.href);
+          url.searchParams.set('meridian', String(Math.round(meridian)));
+          history.replaceState(null, '', url);
+        }, 300);
+      }
+
       const fallback = [...plot.childNodes];
       plot.replaceChildren();
-      try { draw('magnetic-150'); } catch (error) { Plotly.purge(plot); plot.classList.remove('is-live'); plot.replaceChildren(...fallback); return; }
+      if (slider) { for (const node of [slider.closest('label'), profile, readout, tools]) node.hidden = false; }
+      try { draw('magnetic-150'); } catch (error) {
+        Plotly.purge(plot); plot.classList.remove('is-live'); plot.replaceChildren(...fallback);
+        if (slider) { for (const node of [slider.closest('label'), profile, readout, tools, tableBox]) node.hidden = true; }
+        return;
+      }
       for (const button of buttons) { button.disabled = false; button.addEventListener('click', () => draw(button.dataset.layer)); }
+      if (!slider) return;
+
+      slider.addEventListener('input', () => setMeridian(Number(slider.value)));
+      toggle.addEventListener('click', () => {
+        tableBox.hidden = !tableBox.hidden;
+        toggle.setAttribute('aria-expanded', String(!tableBox.hidden));
+        toggle.textContent = tableBox.hidden ? 'Show the values as a table' : 'Hide the table';
+        transect();
+      });
+      // Dragging on the map moves the meridian; vertical touch gestures still scroll the page.
+      const longitudeAt = event => {
+        const axis = plot._fullLayout.xaxis;
+        return axis.p2d(event.clientX - plot.getBoundingClientRect().left - axis._offset);
+      };
+      let dragging = false;
+      plot.addEventListener('pointerdown', event => { if (event.button === 0) { dragging = true; setMeridian(longitudeAt(event)); } });
+      window.addEventListener('pointermove', event => { if (dragging) setMeridian(longitudeAt(event)); });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('pointercancel', () => { dragging = false; });
+
+      // The one animation on the site: a single sweep of the meridian the first time the map is seen.
+      const target = meridian;
+      if (!asked && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        const seen = new IntersectionObserver(entries => {
+          if (!entries.some(entry => entry.isIntersecting)) return;
+          seen.disconnect();
+          const start = performance.now(), duration = 1400;
+          const step = now => {
+            if (dragging || document.activeElement === slider) return;
+            const t = Math.min(1, (now - start) / duration), eased = 1 - Math.pow(1 - t, 3);
+            meridian = 1 + (target - 1) * eased;
+            slider.value = String(meridian);
+            Plotly.relayout(plot, {shapes: [meridianShape()]});
+            transect();
+            if (t < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }, {threshold: 0.5});
+        seen.observe(plot);
+      }
     }).catch(() => { /* the static map stays in place */ });
+  }
+
+  function chapterRail(rail) {
+    const links = $$('a', rail), sections = links.map(link => document.getElementById(link.getAttribute('href').slice(1))).filter(Boolean);
+    if (!('IntersectionObserver' in window)) return;
+    const visible = new Set();
+    const watch = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target);
+      const first = sections.find(section => visible.has(section));
+      if (first) for (const link of links) link.getAttribute('href') === `#${first.id}` ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current');
+    }, {rootMargin: '-30% 0px -55% 0px'});
+    sections.forEach(section => watch.observe(section));
   }
 
   function contrastChart(plot) {
@@ -363,5 +512,6 @@
     if ($('#timelinePlot')) timeline(document);
     if ($('#homeMap')) homeMap($('#homeMap').closest('figure'));
     if ($('#contrastPlot')) contrastChart($('#contrastPlot'));
+    if ($('.chapter-rail')) chapterRail($('.chapter-rail'));
   });
 })();

@@ -290,6 +290,35 @@ FOLLOWUP_KIND = {'open': 'unsupported', 'conditional': 'constrains'}
 VERDICTS = {**VERDICT_LABEL, 'unsupported': 'Design not supported'}
 
 
+# What each study takes as input and what it computes, kept apart from the interpretation (the verdict text).
+REGISTERS = {
+    'test-1': ('Langlais et al. (2019) field model at 150 and 400 km; USGS SIM 3292 surface epochs; relief and crustal thickness on 2° cells.',
+               'Fixed ridge regressions scored on held-out 60° longitude wedges.'),
+    'test-2': ('Present-day temperature envelope of Thiriet et al. (2018); compiled Noachian elastic-thickness range.',
+               'Conductive crust columns from 4.5 Ga to today, 5,000 per hemisphere; only accepted histories are kept.'),
+    'test-3': ('Source-depth windows of Gong & Wieczorek (2021); RMS field within 10° at 150 km.',
+               'Uniform vertical magnetization of an equivalent cylinder, for the declared layer geometries.'),
+    'test-4': ('No new observation: the accepted thermal histories of Test 2.',
+               'Cooling kernels integrated against periodic and randomly timed reversal sequences.'),
+    'test-5': ('Ground field at Zhurong (Du et al. 2023) and at InSight (Johnson et al. 2020).',
+               'Langlais et al. (2019) model continued from orbit down to the surface.'),
+    'test-6': ('GMM-3 gravity, MOLA shape and the 39 km seismic anchor at InSight.',
+               'Finite-amplitude gravity inversion under the declared density scenarios.'),
+    'arabia_preflight': ('Surface epochs, elevation and crustal thickness; no magnetic value is used.',
+                         'Covariate matching of Arabia Terra cells to southern controls.'),
+    'boundary_walk': ('Field model at 150 and 400 km at stations paired across the Andrews-Hanna et al. (2008) boundary; surface epochs.',
+                      'Paired contrasts in 1,000 km blocks, with two lines shifted south as controls.'),
+    'depth_age': ('Equivalent source depths of Gong & Wieczorek (2021), themselves model-dependent; surface epochs.',
+                  'Rank correlations with block-bootstrap intervals.'),
+    'rapid_bodies': ('None: a declared physical scenario.',
+                     'Conductive cooling of a slab integrated against reversal sequences.'),
+    'density_remanence': ('Hemisphere bulk densities from Goossens & Sabaka (2026).',
+                          'Joint mass and remanence balance over a declared grid of material scenarios.'),
+    'reversal_identifiability': ('None: a synthetic prerequisite.',
+                                 'Two reversal histories with free acquisition clocks, compared at 150 and 400 km.'),
+}
+
+
 def studies():
     out = []
     for number, question, result, kind, conclusion, _ in test_definitions(numbers()):
@@ -302,6 +331,7 @@ def studies():
                     'answer': text, 'numbers': '', 'verdict': FOLLOWUP_KIND[kind], 'verdictLabel': label, 'detail': f'/assets/reading/{stem}.html',
                     'report': f'/assets/reading/{stem}.html', 'chart': FOLLOWUP_CHARTS[stem]()})
     for study in out:
+        study['input'], study['model'] = REGISTERS[study['id']]
         study['chart']['source'] = [FILES+path for path in study['chart']['source']]
     return out
 

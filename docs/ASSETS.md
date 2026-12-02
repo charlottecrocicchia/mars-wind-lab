@@ -26,3 +26,11 @@ The scientific export figures retain their original publication palettes and fil
 - [NASA media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)
 
 NASA/JPL-Caltech does not endorse this personal project. The application's MIT license does not relicense the external asset.
+
+## Fonts
+
+`web/fonts/` holds the Latin subsets of Archivo (variable weight and width) and Source Serif 4 (roman and italic), taken from the `@fontsource-variable` npm packages. Both families are licensed under the SIL Open Font License 1.1; the licence texts are `web/fonts/ARCHIVO-OFL.txt` and `web/fonts/SOURCE-SERIF-4-OFL.txt`. They are served locally so the site needs no network access.
+
+## Interface palette
+
+Interface elements use navy ink (`#16263a`) on a cool sheet (`#f1f4f6`). Colour is reserved for data: rust (`#b5532f`) for the south, blue (`#2a78b5`) for the north, ochre for conditional results. The tokens live in `web/site.css` (`:root`) and the chart colours in `web/site.js`.

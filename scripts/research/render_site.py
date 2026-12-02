@@ -132,31 +132,50 @@ BEARS = {'record': 'Recording and preservation', 'observation': 'What the orbita
 VERDICT_LABEL = {'supports': 'Supports the recording idea', 'weakens': 'Weakens a scenario', 'constrains': 'Adds a constraint', 'undecided': 'Not decisive'}
 
 
+CHAPTERS = [('question', 'The question'), ('map', 'The map and its transect'), ('explanations', 'Two explanations'),
+            ('twelve', 'Twelve studies'), ('standing', 'Where the evidence stands')]
+
+
 def home(n, data):
-    from render_app import glance, tiles
+    from render_app import glance, tiles, registers
     from render_collection import followup_numbers
     body = followup_numbers()
     on = lambda axis: sum(s['axis'] == axis for s in data['studies'])
-    return f"""<section class="home-hero"><p class="eyebrow">Personal research project · Charlotte Crocicchia · snapshot of 28 September 2026</p>
-<h1>Why did the south of Mars keep a magnetic record that the north did not?</h1>
+    rail = ''.join(f'<li><a href="#{key}">{label}</a></li>' for key, label in CHAPTERS)
+    map_margin = registers(
+        'Elevation from MOLA laser altimetry.',
+        'Crustal field magnitude at 150 and 400 km from the Langlais et al. (2019) spherical-harmonic model of orbital magnetometer data; crustal thickness from a gravity inversion with equal density on both sides (Wieczorek et al. 2022 family).',
+        'The dashed boundary is the published line of Andrews-Hanna et al. (2008). The map shows the field resolved from orbit today; it is not a ratio of ancient dynamo intensities.',
+        'Field: <a href="https://doi.org/10.1029/2018JE005854">10.1029/2018JE005854</a>, CC BY 4.0. Boundary: <a href="https://doi.org/10.1038/nature07011">10.1038/nature07011</a>. Shown on the project\'s 2° display grid; every layer, source and licence is detailed in the <a href="/research/data">atlas</a>.')
+    return f"""<ol class="chapter-rail" aria-label="Chapters of this page">{rail}</ol>
+<section class="chapter home-hero" id="question"><h1>Why did the south of Mars keep a magnetic record that the north did not?</h1>
 <p class="lead">The southern highlands carry strong crustal magnetic anomalies. The northern lowlands are much quieter on average. Either the ancient field differed between the hemispheres, or one field was recorded and kept differently on each side. Twelve declared studies on public data test what each explanation requires. None selects a single origin; each narrows what is possible.</p>
-<div class="button-row"><a class="button" href="/research/evidence">Open the twelve studies</a><a class="button secondary" href="#standing">Where the evidence stands</a></div></section>
+<p class="byline">A personal research project by Charlotte Crocicchia. Results as of 28 September 2026.</p></section>
 
-<figure class="hero-map"><div class="layer-switch" role="group" aria-label="Map layer"><button type="button" data-layer="magnetic-150" aria-pressed="true" disabled>Magnetic field, 150 km</button><button type="button" data-layer="magnetic-400" aria-pressed="false" disabled>Magnetic field, 400 km</button><button type="button" data-layer="topography" aria-pressed="false" disabled>Topography</button><button type="button" data-layer="crust" aria-pressed="false" disabled>Crustal thickness</button></div>
+<section class="chapter" id="map"><h2>Drag a meridian from pole to pole: the two hemispheres differ in field, relief and crust at once</h2>
+<div class="sheet"><figure class="hero-map" id="transect">
+<div class="layer-switch" role="group" aria-label="Map layer"><button type="button" data-layer="magnetic-150" aria-pressed="true" disabled>Magnetic field, 150 km</button><button type="button" data-layer="magnetic-400" aria-pressed="false" disabled>Magnetic field, 400 km</button><button type="button" data-layer="topography" aria-pressed="false" disabled>Topography</button><button type="button" data-layer="crust" aria-pressed="false" disabled>Crustal thickness</button></div>
 <div id="homeMap" class="map-plot"><img src="/assets/images/magnetic-dichotomy.svg" width="868" height="434" alt="Map of Mars showing crustal magnetic field strength at 150 km altitude: strong anomalies concentrate south of the dashed dichotomy boundary, the northern lowlands are mostly weak."></div>
-<figcaption><span class="map-stat"><b>{f(n["ratio_boundary_150"])}×</b> stronger mean field south of the boundary at 150 km altitude.</span> <span id="homeMapCaption">Modelled crustal field magnitude at 150 km altitude. Log colour scale.</span> <span class="credit">Field: Langlais et al. (2019) degree-134 model (<a href="https://doi.org/10.1029/2018JE005854">10.1029/2018JE005854</a>, CC BY 4.0) on the project's 2° display grid. Dashed line: dichotomy boundary of Andrews-Hanna et al. (2008, <a href="https://doi.org/10.1038/nature07011">10.1038/nature07011</a>). This is the resolved orbital field today, not an ancient dynamo-intensity ratio. Layers, sources and licences are detailed in the <a href="/research/data">atlas</a>.</span></figcaption></figure>
+<p id="homeMapCaption" class="chart-note">Modelled crustal field magnitude at 150 km altitude. Log colour scale.</p>
+<label class="transect-control" hidden><span>Meridian</span><input type="range" id="meridian" min="1" max="359" step="2" value="191" aria-describedby="transectReadout"><output id="meridianValue" for="meridian">191°E</output></label>
+<div id="transectPlot" class="transect-plot" role="img" aria-label="North to south profile of field strength, elevation and crustal thickness along the selected meridian." hidden></div>
+<p id="transectReadout" class="transect-readout" aria-live="polite" hidden></p>
+<div class="chart-tools" id="transectTools" hidden><button type="button" class="table-toggle" id="transectTableToggle" aria-expanded="false" aria-controls="transectTable">Show the values as a table</button><span class="chart-source">Stored grid read here: <a href="/research/files/data/atlas.json" download>atlas.json</a></span></div><div class="chart-table" id="transectTable" hidden></div>
+<figcaption><span class="map-stat"><b>{f(n["ratio_boundary_150"])}×</b> stronger mean field south of the boundary at 150 km altitude.</span> The profile reads the stored grid along one meridian; nothing is recomputed. Drag on the map, or use the slider.</figcaption></figure>
+{map_margin}</div>
 
-<section class="contrast"><h2>However the two sides are drawn, the south stays {f(n["ratio_min"])} to {f(n["ratio_max"])} times stronger</h2><p class="section-lead">Mean modelled field north and south, for each saved definition of the hemispheres, at both altitudes. The gap never closes. The values are the stored outputs of the project's diagnostic run.</p>
-<div class="chart-card"><div id="contrastPlot" class="chart-plot" role="img" aria-label="North and south mean field for six definitions of the hemispheres. The south is 3.1 to 4.5 times stronger in every case."><p class="chart-empty">Loading the comparison…</p></div><p class="chart-source">Saved output plotted here: <a href="/research/files/data/results.json" download>results.json</a></p></div></section>
+<div class="contrast"><h3>However the two sides are drawn, the south stays {f(n["ratio_min"])} to {f(n["ratio_max"])} times stronger</h3><p class="section-lead">Mean modelled field north and south, for each saved definition of the hemispheres, at both altitudes. The gap never closes. The values are the stored outputs of the project's diagnostic run.</p>
+<div class="chart-card"><div id="contrastPlot" class="chart-plot" role="img" aria-label="North and south mean field for six definitions of the hemispheres. The south is 3.1 to 4.5 times stronger in every case."><p class="chart-empty">Loading the comparison…</p></div><p class="chart-source">Saved output plotted here: <a href="/research/files/data/results.json" download>results.json</a></p></div></div></section>
 
-<section class="two-ideas"><h2>Two explanations, not exclusive</h2><p class="section-lead">The working hypothesis is the second, an archive effect. The studies ask what each one requires from the rocks, the heat and the measurements.</p>
-<div class="idea-pair"><article class="idea-card field"><p class="idea-tag">Explanation A</p><h3>The field differed</h3><p>The dynamo produced a stronger or longer-lived field over the southern hemisphere, for example through a hemispheric dynamo. The northern crust would then be weak because it was magnetized weakly, even where it is old.</p><p class="more"><a href="/research/evidence?axis=field">{on("field")} study on the history of the field →</a></p></article>
-<article class="idea-card record"><p class="idea-tag">Explanation B</p><h3>The record differed</h3><p>A similar field was recorded and kept differently: the north was resurfaced by impacts, volcanism or water, heated after the dynamo stopped, or cooled at the wrong time, while the south kept an old record. This requires the southern crust to have acquired and retained very strong magnetization.</p><p class="more"><a href="/research/evidence?axis=record">{on("record")} studies on recording and preservation →</a></p></article></div>
+<section class="chapter two-ideas" id="explanations"><h2>Two explanations, not exclusive</h2><p class="section-lead">The working hypothesis is the second, an archive effect. The studies ask what each one requires from the rocks, the heat and the measurements.</p>
+<div class="idea-pair"><article class="idea-card field"><p class="idea-tag">Explanation A</p><h3>The field differed</h3><p>The dynamo produced a stronger or longer-lived field over the southern hemisphere, for example through a hemispheric dynamo. The northern crust would then be weak because it was magnetized weakly, even where it is old.</p><p class="more"><a href="/research/evidence?axis=field">{on("field")} study on the history of the field</a></p></article>
+<article class="idea-card record"><p class="idea-tag">Explanation B</p><h3>The record differed</h3><p>A similar field was recorded and kept differently: the north was resurfaced by impacts, volcanism or water, heated after the dynamo stopped, or cooled at the wrong time, while the south kept an old record. This requires the southern crust to have acquired and retained very strong magnetization.</p><p class="more"><a href="/research/evidence?axis=record">{on("record")} studies on recording and preservation</a></p></article></div>
 <p class="standing-note">Two further questions sit under both explanations: <a href="/research/evidence?axis=observation">what the orbital map can resolve</a> and <a href="/research/evidence?axis=structure">how the crust differs between the two sides</a>.</p></section>
 
-<section id="studies-glance"><h2>What do the twelve studies say?</h2><p class="section-lead">Six declared tests, then six follow-ups. Open one to see its chart, its numbers and its limit. An <a href="/research/dossiers/audit">internal audit</a> corrected two implementation errors and three over-statements in the first run; these are the corrected results.</p>{tiles(data)}{glance(data)}</section>
+<section class="chapter" id="twelve"><h2>What do the twelve studies say?</h2><p class="section-lead">Six declared tests, then six follow-ups. Open one to see its chart, its numbers and its limit. An <a href="/research/dossiers/audit">internal audit</a> corrected two implementation errors and three over-statements in the first run; these are the corrected results.</p>{tiles(data)}{glance(data)}
+<div class="how-steps"><h3>How is a study built?</h3><ol class="steps"><li><b>Declare</b><span>Question, assumptions and support criterion are written in the repository before the run.</span></li><li><b>Compute</b><span>Original code on public, attributed data; one command reproduces the outputs.</span></li><li><b>Check</b><span>Implementations are verified on analytic or synthetic cases, then audited.</span></li><li><b>Qualify</b><span>The verdict concerns the tested scenario only. A test that fails its support criterion is a result, not a geological conclusion.</span></li></ol><p class="more"><a href="/research/method">Full method, inputs and verdict rules</a></p></div></section>
 
-<section id="standing" class="standing"><h2>Where the evidence stands</h2><p class="section-lead">Measurements, conditional model outputs and open questions are kept apart. Summary of the <a href="/assets/reading/state_of_evidence.html">state of evidence</a>, which links every number to its report.</p>
+<section id="standing" class="chapter standing"><h2>Where the evidence stands</h2><p class="section-lead">Measurements, conditional model outputs and open questions are kept apart. Summary of the <a href="/assets/reading/state_of_evidence.html">state of evidence</a>, which links every number to its report.</p>
 <div class="standing-grid"><article class="tier tier-established"><h3>Established within the stated comparisons</h3><ul>
 <li>The orbital contrast persists across every tested hemisphere definition ({f(n["ratio_min"])}–{f(n["ratio_max"])}× at 150 km).</li>
 <li>The crust is thicker in the south in every density scenario, but by {f(n["thick_contrast_range"][0])}–{f(n["thick_contrast_range"][1])} km depending on density.</li>
@@ -170,15 +189,13 @@ def home(n, data):
 <li>An age-controlled discontinuity at the boundary: Arabia matching and boundary transects fail their support checks.</li>
 <li>A supported relation between source depth and surface age.</li>
 <li>A reversal chronology: distinct reversal histories produce identical synthetic orbital fields when acquisition times are free.</li></ul></article></div>
-<p class="standing-note">Taken together: recording and preservation remain plausible contributors, and the calculations do not exclude a hemispheric difference in the ancient field. The work constrains possible histories; it does not establish a unique origin of the dichotomy.</p></section>
-
-<section class="next-measure"><h2>Which measurements would reduce the ambiguity?</h2><div class="measure-grid">
+<p class="standing-note">Taken together: recording and preservation remain plausible contributors, and the calculations do not exclude a hemispheric difference in the ancient field. The work constrains possible histories; it does not establish a unique origin of the dichotomy.</p>
+<h3>Which measurements would reduce the ambiguity?</h3><div class="measure-grid">
 <p><b>Local surveys on old northern terrain</b> with matched southern sites, to separate unresolved local sources from the large-scale orbital contrast.</p>
 <p><b>Southern seismology with gravity and composition</b>, to reduce the density–thickness ambiguity.</p>
 <p><b>Dated, oriented samples</b> that constrain acquisition times and polarity sequences.</p>
-<p><b>Carrier and cooling-history measurements</b> tied to a mapped anomaly.</p></div></section>
-
-<section class="how-steps"><h2>How is a study built?</h2><ol class="steps"><li><b>Declare</b><span>Question, assumptions and support criterion are written in the repository before the run.</span></li><li><b>Compute</b><span>Original code on public, attributed data; one command reproduces the outputs.</span></li><li><b>Check</b><span>Implementations are verified on analytic or synthetic cases, then audited.</span></li><li><b>Qualify</b><span>The verdict concerns the tested scenario only. A test that fails its support criterion is a result, not a geological conclusion.</span></li></ol><p class="more"><a href="/research/method">Full method, inputs and verdict rules →</a></p></section>"""
+<p><b>Carrier and cooling-history measurements</b> tied to a mapped anomaly.</p></div>
+<p class="button-row"><a class="button" href="/research/evidence">Open the twelve studies</a></p></section>"""
 
 
 def results(n):

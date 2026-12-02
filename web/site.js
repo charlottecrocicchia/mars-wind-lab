@@ -5,10 +5,10 @@
   // One definition of the chart colours. scripts/site/render_hero_map.py reads `ramp` from this file.
   const ramp = ["#f7f2ec", "#efd3bd", "#de9a72", "#bd5a35", "#7e2a17", "#3a130b"];
   const c = {
-    surface: '#ffffff', ink: '#1f1a17', ink2: '#4a423c', muted: '#8a7e74', grid: '#ece4da', line: '#cdbfb1',
-    south: '#b5532f', north: '#2a78b5', accent: '#8a63d2', accent2: '#3c9a5f', boundary: '#1d2b3a'
+    surface: '#ffffff', ink: '#16263a', ink2: '#33445a', muted: '#5b6672', grid: '#e4e9ed', line: '#b4bec8',
+    south: '#b5532f', north: '#2a78b5', accent: '#8a63d2', accent2: '#3c9a5f', boundary: '#16263a'
   };
-  const font = {family: 'system-ui, -apple-system, "Segoe UI", sans-serif', color: c.ink2, size: 12};
+  const font = {family: 'Archivo, system-ui, -apple-system, "Segoe UI", sans-serif', color: c.ink2, size: 12};
   const axis = extra => Object.assign({gridcolor: c.grid, linecolor: c.line, zeroline: false, automargin: true,
     ticks: 'outside', ticklen: 4, tickcolor: c.line, title: {standoff: 10}}, extra);
   window.MD = {
