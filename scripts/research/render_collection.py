@@ -1,12 +1,13 @@
 """Render the method, exploration and dossier layer without rerunning science."""
 from html import escape
 from pathlib import Path
+import csv
+import json
 import re
 
 import markdown
 
 from reading_collection import COLLECTION_DATE, CURRENT_NOTES, DOSSIERS
-from site_layout import navigation
 from site_links import rewrite_links
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -61,6 +62,46 @@ def dossier_cards():
         for i, (key, (title, description, _)) in enumerate(DOSSIERS.items(), 1))+'</div>'
 
 
+def followup_numbers():
+    """Read the follow-up figures quoted on the site from the saved summaries."""
+    def load(name):
+        return json.loads((ROOT/f'research/followup/{name}').read_text())
+    depth = load('depth_age/summary.json')['decisions']
+    with open(ROOT/'research/followup/bodies/retention.csv', newline='') as handle:
+        body = next(r for r in csv.DictReader(handle) if r['band'] == 'magnetite_430_580' and r['host_c'] == '300'
+                    and r['thickness_m'] == '3000' and float(r['chron_myr']) == 0.67)
+    south = [r for r in load('mixture/summary.json')['median_examples'] if r['hemisphere'] == 'South']
+    def share(corrected):
+        values = [r['solid_carrier_fraction_in_source']*100 for r in south if r['input_already_cancellation_corrected'] == corrected]
+        return f'{min(values):.2f}–{max(values):.2f}%'
+    def target(corrected):
+        return next(r['target_a_m'] for r in south if r['input_already_cancellation_corrected'] == corrected)
+    return {'depth': depth, 'body_duration': float(body['band_duration_myr']), 'body_retention': float(body['poisson_median']),
+            'target': target(False), 'target_corrected': target(True), 'share': share(False), 'share_corrected': share(True)}
+
+
+def followups():
+    n = followup_numbers()
+    north, south = n['depth']['North'], n['depth']['South']
+    def interval(d):
+        lo, hi = d['primary_interval_q05_q95']
+        return f'{lo:+.2f} to {hi:+.2f}'.replace('-', '−')
+    return [
+        ('Arabia matching', 'arabia_preflight', 'open', 'Fails its support check',
+         'Matching old Arabia Terra terrain with southern controls fails its declared support and balance checks.'),
+        ('Boundary transects', 'boundary_walk', 'open', 'Fails its support check',
+         'Too few adequately covered blocks remain along the boundary; the common comparison with both shifted controls retains none.'),
+        ('Source depth and surface age', 'depth_age', 'open', 'No supported association',
+         f'Rank correlation {north["primary_rho"]:+.2f} in the north (block interval {interval(north)}) and {south["primary_rho"]:+.2f} in the south ({interval(south)}); neither passes the declared support rule.'.replace('-0', '−0')),
+        ('Rapidly cooled bodies', 'rapid_bodies', 'conditional', 'Conditional constraint',
+         f'A 3 km body in a 300 °C host crosses the blocking band in {n["body_duration"]:.3f} Myr and retains {n["body_retention"]*100:.0f}% at the simulated median; stacked bodies stay correlated through the shared field.'),
+        ('Density and remanence', 'density_remanence', 'conditional', 'Conditional constraint',
+         f'The {n["target"]:.1f} A/m southern target needs about {n["share"]} magnetite by solid volume and 14% porosity; the cancellation-corrected {n["target_corrected"]:.0f} A/m target needs {n["share_corrected"]} and about 16–17%.'),
+        ('Reversal identifiability', 'reversal_identifiability', 'open', 'Not identifiable in this class',
+         'A changing reversal rate and a constant rate with transformed acquisition times give identical synthetic fields at 150 and 400 km; no transition date is inferred.'),
+    ]
+
+
 def explore():
     workshops = [
         ('Regional transfer', '/research/experiments?view=maps', '1', 'Check the effect of withholding whole regions.'),
@@ -71,11 +112,13 @@ def explore():
         ('Crust and material properties', '/research/physics?view=crust', '6', 'Explore density, support and the earlier physical controls.'),
     ]
     cards = ''.join(f'<article class="workbench-card"><h3><a href="{url}">{title} →</a></h3><p>{description}</p><a href="/research/tests#test-{test}">Connection to Test {test} →</a></article>' for title, url, test, description in workshops)
-    return '''<section class="report-hero"><p class="eyebrow">EXPLORE · DATA, TOOLS AND READING</p><h1>Go deeper without losing the question.</h1><p class="lead">Use the atlas to inspect a place, the workshops to understand a control, and the five dossiers to follow an argument. The six-test report remains the current statement of results.</p></section>
-<section><h2>Inspect the evidence</h2><div class="verdict-key"><article><h3><a href="/research/data">Atlas →</a></h3><p>Magnetic fields, topography, crustal structure, meteorites and provenance.</p></article><article><h3><a href="/research/library">Source catalogue →</a></h3><p>Search references with their reading depth, source notes and exports.</p></article><article><h3><a href="/research/comparison">Origin scenarios →</a></h3><p>Compare the broader explanations and their chronological assumptions.</p></article><article><h3><a href="/research/method#next-tests">Follow-up status →</a></h3><p>Arabia support checks, boundary transects and the remaining physical protocols.</p></article></div></section>
-<section id="dossiers"><h2>Five reading dossiers</h2><p>A consolidated route through the original notes and current technical reports. The dossiers explain how the pieces fit together; original notes remain accessible with their dates, citations and earlier qualifications.</p>''' + dossier_cards() + '''</section>
-<section id="workshops"><h2>Workshops connected to the tests</h2><p>These earlier controls are useful for understanding the current methods. A workshop is not an additional independent confirmation.</p><div class="workbench-grid">''' + cards + '''</div></section>
-<section id="archives"><h2>Earlier study routes</h2><p>Archive collection · ''' + COLLECTION_DATE + '''. These routes preserve exploratory work and previous proposals. Use <a href="/research/tests">Results</a> for the current conclusions.</p><div class="download-links"><a href="/research/pilot">Regional pilot study →</a><a href="/research/dynamo">Earlier dynamo proposals →</a><a href="/research/hypotheses">Earlier hypothesis workbench →</a><a href="/research/dossiers/experiments">Earlier methods and outputs →</a></div></section>'''
+    followup_rows = ''.join(f'<li class="test-row"><div class="test-body"><h3><a href="/assets/reading/{stem}.html">{escape(title)} →</a></h3><p class="test-answer">{escape(text)}</p></div><span class="chip chip-{kind}">{escape(label)}</span></li>' for title, stem, kind, label, text in followups())
+    return '''<section class="report-hero"><p class="eyebrow">Reports · follow-ups · workshops · archive</p><h1>Everything behind the six tests.</h1><p class="lead">The six tests are the numerical core. This page gathers what came after them, the written reports that explain them, and the earlier interactive controls. Start with <a href="/assets/reading/state_of_evidence.html">where the evidence stands</a> if you want one page.</p></section>
+<section id="followups"><h2>Six follow-up studies</h2><p class="section-lead">Run on 28 September 2026 after the six tests. A study that fails its support criterion is reported as a limit of the declared design, not as a geological conclusion.</p><ol class="test-list plain">''' + followup_rows + '''</ol></section>
+<section id="reports"><h2>Key written reports</h2><div class="door-grid"><a href="/assets/reading/state_of_evidence.html"><b>Where the evidence stands</b><span>One-page synthesis: established, conditional, unresolved.</span></a><a href="/assets/reading/discriminating_tests.html"><b>Six discriminating tests</b><span>The full technical report with protocol and outputs.</span></a><a href="/assets/reading/discriminating_audit.html"><b>Audit of the first run</b><span>Implementation errors, corrections and their effects.</span></a><a href="/research/comparison"><b>Origin scenarios</b><span>The broader explanations of the dichotomy and their chronological assumptions.</span></a></div></section>
+<section id="dossiers"><h2>Five reading dossiers</h2><p class="section-lead">A consolidated route through the original notes and current technical reports. Original notes remain accessible with their dates, citations and earlier qualifications.</p>''' + dossier_cards() + '''</section>
+<section id="workshops"><h2>Interactive workshops</h2><p class="section-lead">Earlier controls, useful for understanding the current methods. A workshop is not an additional independent confirmation.</p><div class="workbench-grid">''' + cards + '''</div></section>
+<section id="archives"><h2>Archive</h2><p class="section-lead">Archive collection · ''' + COLLECTION_DATE + '''. Exploratory work and earlier proposals, kept for traceability. The <a href="/research/tests">six tests</a> hold the current conclusions.</p><div class="download-links"><a href="/research/pilot">Regional pilot study →</a><a href="/research/dynamo">Earlier dynamo proposals →</a><a href="/research/hypotheses">Earlier hypothesis workbench →</a><a href="/research/dossiers/experiments">Earlier methods and outputs →</a></div></section>'''
 
 
 def render_dossiers(page):
@@ -112,12 +155,11 @@ def sync_secondary_pages():
     paths = [*(ROOT/f'web/{name}.html' for name in roles), *(ROOT/'web/pilot').glob('*.html')]
     for path in paths:
         html = path.read_text()
-        html = re.sub(r'<nav aria-label="Main navigation"[^>]*>.*?</nav>', navigation('/research/explore'), html, count=1, flags=re.S)
         html = re.sub(r'<div class="collection-context"[^>]*>.*?</div>', '', html, flags=re.S)
         role, related, test = roles.get(path.stem, ('Archive: regional pilot study', '1 and 5', '5'))
         detail = f'Collection reviewed {COLLECTION_DATE}. ' if role.startswith(('Archive', 'Earlier')) else ''
         related_link = f'<a href="/research/tests#test-{test}">Connection to Test {related} →</a>' if test else '<a href="/research/method">How we work →</a>'
-        banner = f'<div class="collection-context"><p>{escape(role)} · {detail}<a href="/research/explore">← Explore</a></p>{related_link}</div>'
+        banner = f'<div class="collection-context"><p>{escape(role)} · {detail}<a href="/research/explore">← All reports</a></p>{related_link}</div>'
         html = re.sub(r'(<main\b[^>]*>)', lambda m: m[0]+banner, html, count=1)
         html = re.sub(r'<p class="test-connection">.*?</p>', '', html, flags=re.S)
         def connect(match):
@@ -132,6 +174,6 @@ def sync_secondary_pages():
 
 def render(page):
     (ROOT/'web/method.html').write_text(page('How we work', '/research/method', method()))
-    (ROOT/'web/explore.html').write_text(page('Explore', '/research/explore', explore()))
+    (ROOT/'web/explore.html').write_text(page('Reports', '/research/explore', explore()))
     render_dossiers(page)
     sync_secondary_pages()

@@ -6,9 +6,9 @@
 
 **Public observations · Reproducible physical tests · An interactive research atlas**
 
-A personal research project by **Charlotte Crocicchia** · Mars Wind Lab
+A personal research project by **Charlotte Crocicchia**
 
-[![Scientific checks](https://github.com/charlottecrocicchia-netizen/mars-wind-lab/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/charlottecrocicchia-netizen/mars-wind-lab/actions/workflows/tests.yml)
+[![Scientific checks](https://github.com/charlottecrocicchia/martian-dichotomy/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/charlottecrocicchia/martian-dichotomy/actions/workflows/tests.yml)
 [![Python 3.11+](docs/images/python-version.svg)](pyproject.toml)
 [![Code license: MIT](docs/images/code-license.svg)](LICENSE)
 
@@ -66,8 +66,8 @@ Protocols, source ledgers and manifests accompany the calculations. Numerical ch
 **Requires Python 3.11+ and Git.** Saved reports, figures and the browsing snapshot are included. Opening the website does not rerun the scientific models or require MCD.
 
 ```bash
-git clone https://github.com/charlottecrocicchia-netizen/mars-wind-lab.git
-cd mars-wind-lab
+git clone https://github.com/charlottecrocicchia/martian-dichotomy.git
+cd martian-dichotomy
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
@@ -76,9 +76,11 @@ python -m uvicorn marswind.server:app --app-dir src --host 127.0.0.1 --port 8765
 
 Open **[http://127.0.0.1:8765](http://127.0.0.1:8765/)** in your browser. This is a local address on your own computer; GitHub hosts the repository, not a public deployment of this application. Keep the terminal open and press **Ctrl+C** to stop.
 
-On Windows, use `py -3 -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell. On a configured Mac, double-click [Launch Mars Wind.command](Launch%20Mars%20Wind.command).
+**Without the command line:** after cloning, double-click [Start Martian Dichotomy.bat](Start%20Martian%20Dichotomy.bat) on Windows or [Launch Martian Dichotomy.command](Launch%20Martian%20Dichotomy.command) on a Mac. The first start prepares the Python environment; later starts open the site directly in the browser.
 
-The four website sections are **Questions & answers → How we work → Results → Explore**. Explore contains the atlas, source catalogue, workshops and five reading dossiers.
+For manual setup on Windows, use `py -3 -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell.
+
+The website has five views: **The question → Evidence → Atlas → Timeline → Sources**, plus a search over every page, study, note and core source (press `/`). Evidence holds the six tests and six follow-ups with interactive charts. Method and the reports and archive are linked from the footer of every page.
 
 <details>
 <summary><strong>Preview the meteorite atlas</strong></summary>
@@ -118,7 +120,7 @@ See [Contributing](CONTRIBUTING.md) for corrections, reproducible bug reports an
 | [tests/](tests/) | Analytic, synthetic, provenance, navigation and browser-data checks |
 | [docs/](docs/README.md) | Usage, methods, reproduction, validation and source policy |
 
-The repository name **Mars Wind Lab** comes from an earlier atmospheric phase. The active website focuses on the dichotomy and magnetic record. Historical atmospheric modules remain documented separately; the website no longer invokes them.
+The project was called **Mars Wind Lab** during an earlier atmospheric phase; the Python module keeps the name `marswind` so that recorded code paths and checksums stay valid. Historical atmospheric modules remain documented separately; the website no longer invokes them.
 
 ## Attribution and reuse
 

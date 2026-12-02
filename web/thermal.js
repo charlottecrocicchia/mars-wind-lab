@@ -9,7 +9,7 @@ let experiment;
 
 function plotLayout(caseData, candidate = false) {
   return {
-    paper_bgcolor: '#141b24', plot_bgcolor: '#141b24', font: {color: '#cad0d8', size: 11},
+    paper_bgcolor: MD.c.surface, plot_bgcolor: MD.c.surface, font: {color: MD.c.ink2, size: 11},
     margin: {l: 48, r: 52, t: 20, b: 56},
     xaxis: {title: {text: candidate ? 'Candidate recording time (Gyr elapsed)' : 'Time (Gyr elapsed)', font: {size: 11}}, range: windowSelect.value === 'event' ? [.999, 1.003] : [0, 4], tickformat: windowSelect.value === 'event' ? '.3f' : '.1f', fixedrange: true},
     yaxis: {title: {text: 'Depth (km)'}, range: [50, 0], fixedrange: true},

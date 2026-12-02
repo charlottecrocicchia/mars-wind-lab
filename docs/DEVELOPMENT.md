@@ -38,7 +38,7 @@ python scripts/research/render_site.py
 python scripts/research/render_docs.py
 ```
 
-`render_site.py` writes the four main pages and five reading dossiers, then synchronizes navigation and context on preserved secondary pages. `reading_collection.py` assigns each original note to one dossier. Dossier prose lives in `research/dossiers/`; follow-up designs and execution status live in `research/NEXT_TEST_PROTOCOLS.md`. `render_docs.py` preserves each original reading URL and labels archive notes separately from current technical references. `site_links.py` translates portable Markdown links into local page routes; documents without a site page open on GitHub. Run these two renderers last after regenerating older workshops.
+`render_site.py` writes the overview, six-test, method and reports pages and five reading dossiers, synchronizes context on preserved secondary pages, then applies the shared shell from `site_layout.py` (header, navigation, `web/site.css`, repository links) to every page under `web/`. `scripts/site/render_hero_map.py` redraws the overview map from `research/data/atlas.json`. `reading_collection.py` assigns each original note to one dossier. Dossier prose lives in `research/dossiers/`; follow-up designs and execution status live in `research/NEXT_TEST_PROTOCOLS.md`. `render_docs.py` preserves each original reading URL and labels archive notes separately from current technical references. `site_links.py` translates portable Markdown links into local page routes; documents without a site page open on GitHub. Run these two renderers last after regenerating older workshops.
 
 The following sequence also rebuilds numerical experiments. Most steps reuse saved inputs; the discriminating build may fetch its documented gravity and shape coefficients if they are absent from the external cache. Run the thermal and experiment builders before rendering their overview summaries.
 
@@ -60,7 +60,7 @@ python scripts/research/render_docs.py
 
 The experiment builders rerun numerical calculations and may take time. Inspect generated diffs before committing. Runtime-version metadata, floating-point results and rendered figures can differ between environments.
 
-The comparison JSON is curated by hand; its CSV exports and interactive views share that source. The overview and result cards read the saved experiment outputs. `render_overview.py` also renders the navigation globe from the authorized MOLA display grid.
+The comparison JSON is curated by hand; its CSV exports and interactive views share that source. The overview and result cards read the saved experiment outputs. `render_overview.py` also redraws the home-page map and rebuilds `web/app-data.json` and `web/search-index.json`, the bundle read by the interactive views.
 
 The physical-studies builder reproduces crustal support, spherical-shell response, conditional boundary restoration and an Arai counterexample from small committed inputs. It needs no raw archive or network. Its optional `--extract` flag refreshes MOLA strips and hemisphere summaries from already permitted local products; this additionally requires the observation extras. See the [physical methods](../research/DICHOTOMY_PHYSICS.md), [source ledger](../research/physics/sources.json) and [input hashes](../research/physics/input_provenance.json). Source hashes describe the saved run, not a promise of bit-identical figure rendering across library versions.
 
