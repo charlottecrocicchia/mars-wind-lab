@@ -1,15 +1,17 @@
 # Using the research website
 
-[Install and start the server](../README.md#run-the-website), then open [localhost:8765](http://127.0.0.1:8765/). The six navigation links stay in the same order throughout the site.
+[Install and start the server](../README.md#run-the-website), then open [localhost:8765](http://127.0.0.1:8765/). The five navigation links and the search button stay in the same place throughout the site; Method and the reports and archive are linked from every footer.
 
 | Section | Use it to… |
 | --- | --- |
-| **Overview** | Read the question, the two competing explanations, the six tests at a glance and where the evidence stands |
-| **The six tests** | Read each test's Why, How, Result, Verdict, Limits and Reproduce sections |
+| **The question** | Read the question, switch map layers, compare the saved hemisphere contrasts, and see the two explanations and where the evidence stands |
+| **Evidence** | Filter the six tests and six follow-ups, open one to explore its chart, change the saved assumptions, read the values as a table and follow the links to the full method |
 | **Atlas** | Inspect the magnetic field, topography, crust, geology, meteorites and laboratory records |
-| **Reports** | Reach the six follow-up studies, key written reports, five reading dossiers, workshops and dated archives |
+| **Timeline** | See the dated events with their ranges and caveats on one axis |
 | **Sources** | Search the literature catalogue with reading depth, notes and exports |
-| **Method** | Follow inputs, protocol, calculation, checks and verdicts; inspect follow-up execution status |
+| **Search** (`/`) | Find a study, a page, a written note or a core source by word, author or DOI |
+| **Method** (footer) | Follow inputs, protocol, calculation, checks and verdicts; inspect follow-up execution status |
+| **Reports and archive** (footer) | Reach the written reports, five reading dossiers, earlier workshops and dated archives |
 
 ## Three useful routes
 

@@ -1,17 +1,11 @@
-/* Plain-language research report layout for the overview and results pages. */
-.workspace .report{max-width:1100px}
+/* Plain-language research report layout for the overview and results pages. */.workspace .report{max-width:1100px}
 .report h2{margin:0 0 14px}
 .report section{margin-top:56px}
 .report-hero{margin-top:0}
 .report-hero h1{max-width:20ch;font-size:clamp(36px,4.6vw,58px)}
 .report-hero .lead{max-width:70ch;font-size:17px}
 .report .section-lead{color:var(--muted);max-width:75ch;margin:0 0 22px;font-size:15px}
-.fact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.fact-grid article{border:1px solid var(--line);border-radius:8px;padding:22px;background:var(--panel)}
-.fact-grid b{display:block;font-size:34px;font-weight:550;letter-spacing:-1px;color:#37180f;margin-bottom:8px}
-.fact-grid p{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
 .idea p{max-width:80ch;font-size:16px;line-height:1.75}
-.test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .test-card{border:1px solid var(--line);border-radius:8px;padding:22px 24px;background:var(--panel);display:flex;flex-direction:column;gap:10px}
 .test-card h3{margin:0;font-size:19px;line-height:1.35}
 .test-number{font-size:11px;letter-spacing:1.6px;color:var(--accent);font-weight:600}
@@ -23,8 +17,6 @@
 .meaning ol,.next ul{max-width:85ch;padding-left:22px;font-size:15px;line-height:1.7;color:#2a2826}
 .meaning li,.next li{margin-bottom:12px}
 .meaning strong{color:var(--paper)}
-.explore-note{font-size:13px;color:var(--muted);max-width:90ch;margin-top:16px}
-.explore-note a{color:#502113}
 .test-detail{border-top:1px solid var(--line);padding-top:34px;scroll-margin-top:100px}
 .test-detail h2{max-width:30ch}
 .test-detail p{max-width:90ch;font-size:15px;line-height:1.7;color:#2a2826}
@@ -71,4 +63,3 @@
 .report section[id]{scroll-margin-top:110px}
 @media(max-width:1050px){.method-pipeline{grid-template-columns:1fr}.method-pipeline li{padding-left:58px}.step-number{position:absolute;left:20px;top:22px}.method-pipeline h3{margin-top:0}.method-pipeline li:not(:last-child)::after{content:'↓';top:auto;bottom:-15px;left:25px;right:auto}}
 @media(max-width:650px){.verdict-key,.dossier-grid{grid-template-columns:1fr}.report .lead{font-size:16px}.report pre{font-size:12px}.report .workbench-grid{grid-template-columns:1fr}}
-@media(max-width:900px){.fact-grid,.test-grid{grid-template-columns:1fr}}

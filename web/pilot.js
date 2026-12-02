@@ -7,9 +7,9 @@
   const pct = n => `${Math.round(n*100)}%`;
   const config = {responsive:true,displaylogo:false,scrollZoom:false,
     modeBarButtonsToRemove:['sendDataToCloud','sendChartToCloud','lasso2d','select2d']};
-  const base = {paper_bgcolor:'#ffffff',plot_bgcolor:'#ffffff',font:{family:'Inter, Arial, sans-serif',color:'#4a423c',size:12},
+  const base = {paper_bgcolor:MD.c.surface,plot_bgcolor:MD.c.surface,font:{family:'Inter, Arial, sans-serif',color:MD.c.ink2,size:12},
     margin:{l:62,r:30,t:25,b:58},hovermode:'closest',legend:{orientation:'h',y:1.17,x:0,font:{size:11}}};
-  const fieldColors = [[0,'#101c37'],[.25,'#345a89'],[.5,'#508ba8'],[.75,'#89d6cc'],[1,'#eefbf5']];
+  const fieldColors = MD.rampScale;
   const topoColors = [[0,'#193957'],[.267,'#4c7384'],[.534,'#aecbcb'],[1,'#e9f1f1']];
   const minerals = {RED:['Fe/Mg clays','#98e3da'],GREEN:['Hydrated sulfate / zeolite class','#a5d8d2'],
     BLUE:['Monohydrated sulfates','#b3a0d0'],ORANGE:['Carbonate / serpentine class','#69d7ca'],CYAN:['Al clay / silica class','#8db7cb']};
@@ -73,15 +73,15 @@
     $('pilotMapLegend').hidden=!legend.length;
     const extent=2.13*s.diameter_km/2/3393.5*180/Math.PI;
     await Plotly.react('pilotMap',traces,{...base,margin:{l:55,r:30,t:20,b:48},
-      xaxis:{title:{text:'East longitude (°)'},range:[s.lon-extent/Math.cos(s.lat*Math.PI/180),s.lon+extent/Math.cos(s.lat*Math.PI/180)],gridcolor:'#ece4da',zeroline:false,constrain:'domain'},
-      yaxis:{title:{text:'Latitude (°)'},range:[s.lat-extent,s.lat+extent],gridcolor:'#ece4da',zeroline:false,scaleanchor:'x',scaleratio:1/Math.cos(s.lat*Math.PI/180),constrain:'domain'}},config);
+      xaxis:{title:{text:'East longitude (°)'},range:[s.lon-extent/Math.cos(s.lat*Math.PI/180),s.lon+extent/Math.cos(s.lat*Math.PI/180)],gridcolor:MD.c.grid,zeroline:false,constrain:'domain'},
+      yaxis:{title:{text:'Latitude (°)'},range:[s.lat-extent,s.lat+extent],gridcolor:MD.c.grid,zeroline:false,scaleanchor:'x',scaleratio:1/Math.cos(s.lat*Math.PI/180),constrain:'domain'}},config);
     if(version!==renderVersion)return;
     const profileTraces=Object.entries(c.profiles).map(([alt,rows],i)=>({type:'scatter',mode:'lines+markers',
       x:rows.map(p=>p.radius_R),y:rows.map(p=>p.mean),name:alt+' km',
-      line:{color:['#b5532f','#879db7','#b998a5'][i],width:alt===h?3:1.5},marker:{size:alt===h?5:3},
+      line:{color:[MD.c.south,'#879db7','#b998a5'][i],width:alt===h?3:1.5},marker:{size:alt===h?5:3},
       hovertemplate:'%{x:.2f} R · %{y:.2f} nT<extra>'+alt+' km</extra>'}));
-    await Plotly.react('pilotProfile',profileTraces,{...base,xaxis:{title:{text:'Distance / catalog radius R'},range:[0,2.5],gridcolor:'#ece4da',zeroline:false},
-      yaxis:{title:{text:'Mean orbital |B| (nT)'},gridcolor:'#ece4da',rangemode:'tozero'},
+    await Plotly.react('pilotProfile',profileTraces,{...base,xaxis:{title:{text:'Distance / catalog radius R'},range:[0,2.5],gridcolor:MD.c.grid,zeroline:false},
+      yaxis:{title:{text:'Mean orbital |B| (nT)'},gridcolor:MD.c.grid,rangemode:'tozero'},
       shapes:[{type:'line',xref:'x',yref:'paper',x0:1,x1:1,y0:0,y1:1,line:{dash:'dot',color:'#75808e'}}]},config);
     if(version!==renderVersion)return;
     $('pilotGeology').innerHTML=`<p>Retained interior: <strong>${pct(b.common_support_fraction)}</strong>. Raw ratio: ${fmt(b.ratio)}. Standardized ratio: ${fmt(b.matched_ratio)}.</p>
@@ -96,8 +96,8 @@
     const m=current.morphology;
     const traces=[{x:m.normalized_radius,y:m.azimuth_q25_km,type:'scatter',mode:'lines',line:{width:0},showlegend:false,hoverinfo:'skip'},
       {x:m.normalized_radius,y:m.azimuth_q75_km,type:'scatter',mode:'lines',line:{width:0},fill:'tonexty',fillcolor:'#b5532f25',name:'Azimuthal 25–75% range',hoverinfo:'skip'},
-      {x:m.normalized_radius,y:m.median_elevation_km,type:'scatter',mode:'lines',line:{color:'#b5532f',width:2},name:'Median elevation',hovertemplate:'%{x:.2f} R · %{y:.2f} km<extra></extra>'}];
-    await Plotly.react('pilotMorphology',traces,{...base,xaxis:{title:{text:'Distance / catalog radius R'},gridcolor:'#ece4da'},yaxis:{title:{text:'Elevation above areoid (km)'},gridcolor:'#ece4da'},legend:{...base.legend,y:1.2}},config);
+      {x:m.normalized_radius,y:m.median_elevation_km,type:'scatter',mode:'lines',line:{color:MD.c.south,width:2},name:'Median elevation',hovertemplate:'%{x:.2f} R · %{y:.2f} km<extra></extra>'}];
+    await Plotly.react('pilotMorphology',traces,{...base,xaxis:{title:{text:'Distance / catalog radius R'},gridcolor:MD.c.grid},yaxis:{title:{text:'Elevation above areoid (km)'},gridcolor:MD.c.grid},legend:{...base.legend,y:1.2}},config);
     $('pilotMorphNote').textContent=`Fixed-rim depth: ${fmt(m.depth_km)} km. Depth / diameter: ${m.depth_diameter.toFixed(4)}. ${m.rays} radial rays. These descriptive values are not a hydrothermal classification.`;
   }
 

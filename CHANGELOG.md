@@ -1,5 +1,16 @@
 # Change log
 
+## 2 December 2026 — Five views, interactive evidence and search
+
+No numerical result, protocol or saved output changed. Verdict wording is unchanged.
+
+- The site now has five views: **The question, Evidence, Atlas, Timeline, Sources**. Method and the reports and archive moved to the footer of every page; no page was removed.
+- **Evidence** gathers the six tests and six follow-ups in one filterable list. Each opens on an interactive chart drawn from its saved output, with the saved assumptions as controls, a table of the plotted values and links to the full method.
+- **The question** gains a map with four layers and a chart of the saved hemisphere contrasts. **Timeline** places the two dated-event compilations on one axis with their ranges and caveats.
+- A site-wide search (press `/`) covers pages, the twelve studies, the written notes and the core sources.
+- `scripts/site/build_app_data.py` copies saved outputs into `web/app-data.json` and `web/search-index.json`; it computes nothing. A test checks that every chart cites an existing saved file.
+- Cleanup: one page shell and one chart palette shared by all pages, follow-up figures read from the saved summaries instead of typed, unused styles, code and the unused globe preview removed.
+
 ## 2 December 2026 — Site redesign and project name
 
 No numerical result, protocol or saved output changed.

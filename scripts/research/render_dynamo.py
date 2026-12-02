@@ -6,7 +6,7 @@ import json
 from html import escape
 from pathlib import Path
 
-from site_layout import context, navigation
+from site_layout import context, head, header, footer_navigation
 
 ROOT = Path(__file__).resolve().parents[2]
 DEPTHS = {
@@ -34,8 +34,8 @@ def render(data):
         cards.append(f'''<details class="dynamo-card" id="{e(r['id'])}" data-group="{e(r['group'])}"><summary><span class="proposal-id">{e(r['id'])}</span><span><strong>{e(r['title'])}</strong><small>{e(r['role'])} · {e(stage)}</small></span></summary><div class="proposal-body"><dl>{body}</dl>{result_link}<h3>Source trail</h3><ul class="proposal-sources">{sources}</ul><p class="proposal-link"><a href="/research/dynamo#{e(r['id'])}">Link to this proposal</a></p></div></details>''')
     source_cards = ''.join(f'''<li id="source-{e(key)}"><a href="{e(s['url'], quote=True)}">{e(s['label'])} ↗</a><span class="source-depth">{e(DEPTHS[s['review_depth']])}</span><p>{e(s['consulted_material'])}</p></li>''' for key, s in data['sources'].items())
     html = f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dynamo test programme · Martian dichotomy</title><link rel="stylesheet" href="/assets/research.css?v=design1"><link rel="stylesheet" href="/assets/workspace.css?v=20260927-design"><link rel="stylesheet" href="/assets/dynamo.css?v=1"><script defer src="/assets/dynamo.js?v=2"></script></head>
-<body class="workspace"><a class="skip" href="#content">Skip to content</a><header class="workspace-header"><a class="wordmark" href="/"><i></i><span>Martian dichotomy<small>CHARLOTTE CROCICCHIA</small></span></a>{navigation('/research/comparison')}</header>
+<html lang="en">{head('Dynamo test programme', ('dynamo.css',), '<script defer src="/assets/dynamo.js?v=2"></script>')}
+<body class="workspace"><a class="skip" href="#content">Skip to content</a>{header()}
 <main id="content">{context('/research/comparison', 'Hypotheses', 'Dynamo hypotheses · test programme')}
 <div class="page-intro"><p class="eyebrow">DYNAMO / FROM PROPOSALS TO TESTS</p><h1>What would distinguish<br>the magnetic histories?</h1><p class="lead">Mars’s magnetic contrast has several possible causes. Separate the field that existed from the record the rocks preserved, then compare predictions against the same observations.</p></div>
 <div class="project-reading-key"><div><b>30 proposals</b>Grouped by the question they address.</div><div><b>First benchmarks executed</b>Full discriminating tests remain open.</div><div><b>Sources with reading depth</b>Checked passages and unchecked leads stay visible.</div></div>
@@ -48,7 +48,7 @@ def render(data):
 </section>
 <section class="dynamo-source-trail" aria-labelledby="sourceTitle"><h2 id="sourceTitle">What has actually been checked?</h2><p>This is a targeted assessment of a supplied research synthesis. A test design is our proposal, not a result attributed to its cited authors. Reading depth below describes this assessment and does not update the separate library catalog.</p><details id="dynamoSources" class="method-drawer"><summary>Inspect all {len(data['sources'])} source records and reading limits</summary><ul class="dynamo-source-list">{source_cards}</ul></details></section>
 <div class="next-step"><span>Continue with</span><a href="/research/tests">Completed calculations →</a><a href="/assets/reading/dynamo_tests.html">Assessment and priorities →</a><a href="/research/files/dynamo/tests.json" download>Register · JSON ↓</a><a href="/research/files/dynamo/tests.csv" download>Register · CSV ↓</a></div>
-</main><footer><span>A personal research project by Charlotte Crocicchia.<br>Original test designs · targeted source assessment · updated {e(data['updated'])}.</span><a href="https://github.com/charlottecrocicchia/martian-dichotomy">GitHub ↗</a></footer></body></html>
+</main><footer><span>A personal research project by Charlotte Crocicchia.<br>Original test designs · targeted source assessment · updated {e(data['updated'])}.</span>{footer_navigation()}</footer></body></html>
 '''
     output = io.StringIO(newline='')
     fields = ['id', 'group', 'title', 'role', 'execution_status', 'claim', 'test', 'required_inputs', 'discriminator', 'limits', 'building_block', 'sources', 'results_url']

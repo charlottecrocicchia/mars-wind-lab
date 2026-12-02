@@ -80,7 +80,7 @@ Open **[http://127.0.0.1:8765](http://127.0.0.1:8765/)** in your browser. This i
 
 For manual setup on Windows, use `py -3 -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell.
 
-The website sections are **Overview → The six tests → Atlas → Reports → Sources → Method**. Reports gathers the follow-up studies, five reading dossiers, workshops and the archive.
+The website has five views: **The question → Evidence → Atlas → Timeline → Sources**, plus a search over every page, study, note and core source (press `/`). Evidence holds the six tests and six follow-ups with interactive charts. Method and the reports and archive are linked from the footer of every page.
 
 <details>
 <summary><strong>Preview the meteorite atlas</strong></summary>

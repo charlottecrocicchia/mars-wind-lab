@@ -97,3 +97,23 @@ def test_active_library_export_excludes_retired_topics_without_changing_the_arch
     assert exported=={r['doi'] for r in visible}
     assert not exported.intersection(r['doi'] for r in excluded)
     assert TestClient(server.app).get('/api/research/export',params={'scope':'all','topic':'Atmosphere'}).text==''
+
+
+def test_interactive_views_are_served_and_every_chart_cites_a_saved_file():
+    client=TestClient(server.app)
+    for path in ['/research/evidence','/research/timeline','/assets/site.js','/assets/views.js','/assets/search-index.json']:
+        assert client.get(path).status_code==200,path
+    data=client.get('/assets/app-data.json').json()
+    assert [s['group'] for s in data['studies']]==['test']*6+['followup']*6
+    page=client.get('/research/evidence').text
+    for study in data['studies']:
+        assert f'id="{study["id"]}"' in page
+        chart=study['chart']
+        assert chart['source'] and all((ROOT/'research'/path.removeprefix('/research/files/')).is_file() for path in chart['source'])
+        # every combination of the declared controls resolves to a saved variant
+        keys=['']
+        for control in chart['controls']:
+            keys=[(key+'|' if key else '')+option['value'] for key in keys for option in control['options']]
+        assert set(keys)==set(chart['variants']),study['id']
+    for entry in client.get('/assets/search-index.json').json():
+        assert client.get(entry['url'].split('#')[0]).status_code==200,entry['url']

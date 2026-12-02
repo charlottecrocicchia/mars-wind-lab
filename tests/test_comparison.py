@@ -95,9 +95,9 @@ def test_navigation_has_the_same_destinations_on_all_pages():
     import sys;sys.path.insert(0,str(ROOT/'scripts/research'))
     from site_layout import DESTINATIONS
     expected=[url for url,_ in DESTINATIONS]
-    assert len(expected)==6
+    assert len(expected)==5
     for path in (ROOT/'web').rglob('*.html'):
         parser=Navigation();parser.feed(path.read_text())
         assert parser.links==expected,path
-        assert len(parser.current)==1,path
+        assert len(parser.current)<=1,path  # pages outside the menu (method, reports, archive) highlight nothing
         assert 'href="/atmosphere"' not in path.read_text()

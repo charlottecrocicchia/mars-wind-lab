@@ -55,6 +55,16 @@ def observations_index():
     return FileResponse(ROOT / 'web/data.html')
 
 
+@app.get('/research/evidence')
+def evidence_index():
+    return FileResponse(ROOT / 'web/evidence.html')
+
+
+@app.get('/research/timeline')
+def timeline_index():
+    return FileResponse(ROOT / 'web/timeline.html')
+
+
 @app.get('/research/tests')
 def tests_index():
     return FileResponse(ROOT / 'web/tests.html')

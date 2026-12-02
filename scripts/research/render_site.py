@@ -10,7 +10,7 @@ import json
 import re
 from pathlib import Path
 
-from site_layout import navigation, apply_shell
+from site_layout import page as shell, apply_shell
 
 ROOT = Path(__file__).resolve().parents[2]
 D = ROOT/'research/discriminating'
@@ -100,8 +100,7 @@ def f(x, d=1):
 
 
 def verdict(kind, text):
-    labels = {'supports': 'Supports the recording idea', 'weakens': 'Weakens a scenario', 'constrains': 'Adds a constraint', 'undecided': 'Not decisive'}
-    return f'<p class="verdict {kind}"><b>{labels[kind]}</b> {escape(text)}</p>'
+    return f'<p class="verdict {kind}"><b>{VERDICT_LABEL[kind]}</b> {escape(text)}</p>'
 
 
 def test_definitions(n):
@@ -126,14 +125,6 @@ def test_definitions(n):
          'constrains', 'The contrast stays positive across the tested scenarios; its size depends strongly on density and the shared model assumptions.', 'crust_inversion')]
 
 
-def test_cards(n):
-    cards = test_definitions(n)
-    html = '<div class="test-grid">'
-    for num, question, result, kind, conclusion, fig in cards:
-        html += f'<article class="test-card" id="card-{num}"><span class="test-number">Test {num}</span><h3>{escape(question)}</h3><p class="test-result">{escape(result)}</p>{verdict(kind, conclusion)}<a href="/research/tests#test-{num}">Method, figure and limits →</a></article>'
-    return html+'</div>'
-
-
 TEST_META = {
     '1': ('Surface age', 'record'), '2': ('Cooling time at depth', 'record'), '3': ('Magnetization budget', 'record'),
     '4': ('Reversals during cooling', 'record'), '5': ('Orbit versus ground', 'observation'), '6': ('Crustal thickness', 'structure')}
@@ -141,29 +132,29 @@ BEARS = {'record': 'Recording and preservation', 'observation': 'What the orbita
 VERDICT_LABEL = {'supports': 'Supports the recording idea', 'weakens': 'Weakens a scenario', 'constrains': 'Adds a constraint', 'undecided': 'Not decisive'}
 
 
-def test_rows(n):
-    rows = ''
-    for num, question, result, kind, conclusion, fig in test_definitions(n):
-        short, axis = TEST_META[num]
-        rows += f'''<li class="test-row"><span class="test-index">{num}</span><div class="test-body"><p class="test-topic">{escape(short)} <span class="axis axis-{axis}">{escape(BEARS[axis])}</span></p><h3>{escape(question)}</h3><p class="test-answer">{escape(conclusion)}</p><details><summary>Numbers behind this answer</summary><p>{escape(result)}</p><a href="/research/tests#test-{num}">Method, figure and limits →</a></details></div><span class="chip chip-{kind}">{VERDICT_LABEL[kind]}</span></li>'''
-    return f'<ol class="test-list">{rows}</ol>'
-
-
-def home(n):
-    return f'''<section class="home-hero"><p class="eyebrow">Personal research project · Charlotte Crocicchia · snapshot of 28 September 2026</p>
+def home(n, data):
+    from render_app import glance, tiles
+    from render_collection import followup_numbers
+    body = followup_numbers()
+    on = lambda axis: sum(s['axis'] == axis for s in data['studies'])
+    return f"""<section class="home-hero"><p class="eyebrow">Personal research project · Charlotte Crocicchia · snapshot of 28 September 2026</p>
 <h1>Why did the south of Mars keep a magnetic record that the north did not?</h1>
-<p class="lead">The southern highlands carry strong crustal magnetic anomalies; the northern lowlands are much quieter on average. Either the ancient field itself differed between hemispheres, or the same field was recorded and preserved differently on each side. This project turns that question into declared numerical tests on public data and reports what each one can and cannot decide.</p>
-<div class="button-row"><a class="button" href="#six-tests">The six tests at a glance</a><a class="button secondary" href="#standing">Where the evidence stands</a></div></section>
+<p class="lead">The southern highlands carry strong crustal magnetic anomalies. The northern lowlands are much quieter on average. Either the ancient field differed between the hemispheres, or one field was recorded and kept differently on each side. Twelve declared studies on public data test what each explanation requires. None selects a single origin; each narrows what is possible.</p>
+<div class="button-row"><a class="button" href="/research/evidence">Open the twelve studies</a><a class="button secondary" href="#standing">Where the evidence stands</a></div></section>
 
-<figure class="hero-map"><img src="/assets/images/magnetic-dichotomy.svg" alt="Map of Mars showing crustal magnetic field strength at 150 km altitude: strong anomalies concentrate south of the dashed dichotomy boundary, the northern lowlands are mostly weak."><figcaption><span class="map-stat"><b>{f(n["ratio_boundary_150"])}×</b> stronger mean field south of the boundary at 150 km altitude ({f(n["ratio_min"])}–{f(n["ratio_max"])}× across the tested boundary definitions).</span> <span class="credit">Scalar field magnitude from the Langlais et al. (2019) degree-134 model (<a href="https://doi.org/10.1029/2018JE005854">10.1029/2018JE005854</a>, Zenodo 3876714, CC BY 4.0) on the project's 2° display grid; dashed line: dichotomy boundary of Andrews-Hanna et al. (2008, <a href="https://doi.org/10.1038/nature07011">10.1038/nature07011</a>). This is the resolved orbital field today, not an ancient dynamo-intensity ratio. Project-generated figure; <a href="/research/data">explore it in the atlas</a>.</span></figcaption></figure>
+<figure class="hero-map"><div class="layer-switch" role="group" aria-label="Map layer"><button type="button" data-layer="magnetic-150" aria-pressed="true" disabled>Magnetic field, 150 km</button><button type="button" data-layer="magnetic-400" aria-pressed="false" disabled>Magnetic field, 400 km</button><button type="button" data-layer="topography" aria-pressed="false" disabled>Topography</button><button type="button" data-layer="crust" aria-pressed="false" disabled>Crustal thickness</button></div>
+<div id="homeMap" class="map-plot"><img src="/assets/images/magnetic-dichotomy.svg" width="868" height="434" alt="Map of Mars showing crustal magnetic field strength at 150 km altitude: strong anomalies concentrate south of the dashed dichotomy boundary, the northern lowlands are mostly weak."></div>
+<figcaption><span class="map-stat"><b>{f(n["ratio_boundary_150"])}×</b> stronger mean field south of the boundary at 150 km altitude.</span> <span id="homeMapCaption">Modelled crustal field magnitude at 150 km altitude. Log colour scale.</span> <span class="credit">Field: Langlais et al. (2019) degree-134 model (<a href="https://doi.org/10.1029/2018JE005854">10.1029/2018JE005854</a>, CC BY 4.0) on the project's 2° display grid. Dashed line: dichotomy boundary of Andrews-Hanna et al. (2008, <a href="https://doi.org/10.1038/nature07011">10.1038/nature07011</a>). This is the resolved orbital field today, not an ancient dynamo-intensity ratio. Layers, sources and licences are detailed in the <a href="/research/data">atlas</a>.</span></figcaption></figure>
 
-<section class="two-ideas"><h2>Two ways to produce this map</h2><p class="section-lead">They are not exclusive. The project's working hypothesis is the second one, an archive effect; the tests ask what each explanation would require from the rocks, the heat and the measurements.</p>
-<div class="idea-pair"><article class="idea-card field"><p class="idea-tag">Explanation A</p><h3>The field differed</h3><p>The dynamo produced a stronger or longer-lived field over the southern hemisphere, for example through a hemispheric dynamo. The northern crust would then be weak because it was magnetized weakly, even where it is old.</p></article>
-<article class="idea-card record"><p class="idea-tag">Explanation B</p><h3>The record differed</h3><p>A similar field was recorded and kept differently: the north was resurfaced by impacts, volcanism or water, heated after the dynamo stopped, or cooled at the wrong time, while the south kept an old record. This requires the southern crust to have acquired and retained very strong magnetization.</p></article></div></section>
+<section class="contrast"><h2>However the two sides are drawn, the south stays {f(n["ratio_min"])} to {f(n["ratio_max"])} times stronger</h2><p class="section-lead">Mean modelled field north and south, for each saved definition of the hemispheres, at both altitudes. The gap never closes. The values are the stored outputs of the project's diagnostic run.</p>
+<div class="chart-card"><div id="contrastPlot" class="chart-plot" role="img" aria-label="North and south mean field for six definitions of the hemispheres. The south is 3.1 to 4.5 times stronger in every case."><p class="chart-empty">Loading the comparison…</p></div><p class="chart-source">Saved output plotted here: <a href="/research/files/data/results.json" download>results.json</a></p></div></section>
 
-<section class="how-steps"><h2>How each test is built</h2><ol class="steps"><li><b>Declare</b><span>Question, assumptions and support criterion are written in the repository before the run.</span></li><li><b>Compute</b><span>Original code on public, attributed data; one command reproduces the outputs.</span></li><li><b>Check</b><span>Implementations are verified on analytic or synthetic cases, then audited.</span></li><li><b>Qualify</b><span>The verdict concerns the tested scenario only. A test that fails its support criterion is a result, not a geological conclusion.</span></li></ol><p class="more"><a href="/research/method">Full method, inputs and verdict rules →</a></p></section>
+<section class="two-ideas"><h2>Two explanations, not exclusive</h2><p class="section-lead">The working hypothesis is the second, an archive effect. The studies ask what each one requires from the rocks, the heat and the measurements.</p>
+<div class="idea-pair"><article class="idea-card field"><p class="idea-tag">Explanation A</p><h3>The field differed</h3><p>The dynamo produced a stronger or longer-lived field over the southern hemisphere, for example through a hemispheric dynamo. The northern crust would then be weak because it was magnetized weakly, even where it is old.</p><p class="more"><a href="/research/evidence?axis=field">{on("field")} study on the history of the field →</a></p></article>
+<article class="idea-card record"><p class="idea-tag">Explanation B</p><h3>The record differed</h3><p>A similar field was recorded and kept differently: the north was resurfaced by impacts, volcanism or water, heated after the dynamo stopped, or cooled at the wrong time, while the south kept an old record. This requires the southern crust to have acquired and retained very strong magnetization.</p><p class="more"><a href="/research/evidence?axis=record">{on("record")} studies on recording and preservation →</a></p></article></div>
+<p class="standing-note">Two further questions sit under both explanations: <a href="/research/evidence?axis=observation">what the orbital map can resolve</a> and <a href="/research/evidence?axis=structure">how the crust differs between the two sides</a>.</p></section>
 
-<section id="six-tests"><h2>The six tests at a glance</h2><p class="section-lead">Each line gives the question, the short answer and the verdict. Open “Numbers behind this answer” for the values, or the test page for figures and limits. An <a href="/research/dossiers/audit">internal implementation audit</a> found two implementation errors and three over-statements in the first run; these are the corrected numbers.</p>{test_rows(n)}</section>
+<section id="studies-glance"><h2>What do the twelve studies say?</h2><p class="section-lead">Six declared tests, then six follow-ups. Open one to see its chart, its numbers and its limit. An <a href="/research/dossiers/audit">internal audit</a> corrected two implementation errors and three over-statements in the first run; these are the corrected results.</p>{tiles(data)}{glance(data)}</section>
 
 <section id="standing" class="standing"><h2>Where the evidence stands</h2><p class="section-lead">Measurements, conditional model outputs and open questions are kept apart. Summary of the <a href="/assets/reading/state_of_evidence.html">state of evidence</a>, which links every number to its report.</p>
 <div class="standing-grid"><article class="tier tier-established"><h3>Established within the stated comparisons</h3><ul>
@@ -172,7 +163,7 @@ def home(n):
 <li>Continuing the orbital model to the surface fails locally at both ground sites, in opposite directions.</li></ul></article>
 <article class="tier tier-conditional"><h3>Conditional on the declared models</h3><ul>
 <li>Slow cooling under a reversing field cancels most of the record (median about {n["coh_30_poisson_fast"]*100:.0f}% retained at 30 km).</li>
-<li>Rapidly cooled bodies can keep most of theirs: a 3 km body in a 300 °C host retains 76% at the simulated median.</li>
+<li>Rapidly cooled bodies can keep most of theirs: a 3 km body in a 300 °C host retains {body["body_retention"]*100:.0f}% at the simulated median.</li>
 <li>Early deep acquisition depends on the thermal and mineral assumptions.</li>
 <li>Crustal density allows the required magnetization only for some mineral and porosity combinations.</li></ul></article>
 <article class="tier tier-open"><h3>Not resolved by the present comparisons</h3><ul>
@@ -181,13 +172,13 @@ def home(n):
 <li>A reversal chronology: distinct reversal histories produce identical synthetic orbital fields when acquisition times are free.</li></ul></article></div>
 <p class="standing-note">Taken together: recording and preservation remain plausible contributors, and the calculations do not exclude a hemispheric difference in the ancient field. The work constrains possible histories; it does not establish a unique origin of the dichotomy.</p></section>
 
-<section class="next-measure"><h2>What would reduce the ambiguity</h2><div class="measure-grid">
+<section class="next-measure"><h2>Which measurements would reduce the ambiguity?</h2><div class="measure-grid">
 <p><b>Local surveys on old northern terrain</b> with matched southern sites, to separate unresolved local sources from the large-scale orbital contrast.</p>
 <p><b>Southern seismology with gravity and composition</b>, to reduce the density–thickness ambiguity.</p>
 <p><b>Dated, oriented samples</b> that constrain acquisition times and polarity sequences.</p>
 <p><b>Carrier and cooling-history measurements</b> tied to a mapped anomaly.</p></div></section>
 
-<section class="doors"><h2>Go further</h2><nav class="door-grid" aria-label="Sections of the site"><a href="/research/tests"><b>The six tests</b><span>Method, tables, figures and limits for each test.</span></a><a href="/research/data"><b>Atlas</b><span>Magnetic field, topography, crust, geology and meteorite source candidates on one map.</span></a><a href="/research/explore"><b>Reports</b><span>Six follow-up studies, five reading dossiers, interactive workshops and the archive.</span></a><a href="/research/library"><b>Sources</b><span>The literature catalogue with reading depth and notes.</span></a><a href="/research/method"><b>Method</b><span>Inputs, protocols, checks and how verdicts are worded.</span></a></nav></section>'''
+<section class="how-steps"><h2>How is a study built?</h2><ol class="steps"><li><b>Declare</b><span>Question, assumptions and support criterion are written in the repository before the run.</span></li><li><b>Compute</b><span>Original code on public, attributed data; one command reproduces the outputs.</span></li><li><b>Check</b><span>Implementations are verified on analytic or synthetic cases, then audited.</span></li><li><b>Qualify</b><span>The verdict concerns the tested scenario only. A test that fails its support criterion is a result, not a geological conclusion.</span></li></ol><p class="more"><a href="/research/method">Full method, inputs and verdict rules →</a></p></section>"""
 
 
 def results(n):
@@ -282,18 +273,20 @@ def structured_results(n):
 
 
 def page(title, active, body, scripts=''):
-    return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Martian dichotomy</title><link rel="stylesheet" href="/assets/research.css?v=design1"><link rel="stylesheet" href="/assets/workspace.css?v=20260927-design"><link rel="stylesheet" href="/assets/report.css?v=20260928">{scripts}</head><body class="workspace"><a class="skip" href="#content">Skip to content</a><header class="workspace-header"><a class="wordmark" href="/"><i aria-hidden="true"></i><span>Martian dichotomy<small>CHARLOTTE CROCICCHIA</small></span></a>{navigation(active)}</header><main id="content" class="overview report">{body}</main><footer><span>Charlotte Crocicchia · Mars research<br>Public data, original calculations, stated limits.</span><a href="https://github.com/charlottecrocicchia/martian-dichotomy">Code, methods &amp; provenance ↗</a></footer></body></html>'''
+    return shell(title, active, body, scripts, styles=('report.css',), main_class='overview report')
 
 
 def render():
-    n = numbers()
-    (ROOT/'web/home.html').write_text(page('Overview', '/', home(n)))
-    (ROOT/'web/tests.html').write_text(page('Results', '/research/tests', structured_results(n)))
+    from render_app import app_data, evidence, timeline, SCRIPTS
     from render_collection import render as render_collection
+    n, data = numbers(), app_data()
+    (ROOT/'web/home.html').write_text(page('The question', '/', home(n, data), SCRIPTS))
+    (ROOT/'web/evidence.html').write_text(page('Evidence', '/research/evidence', evidence(data), SCRIPTS))
+    (ROOT/'web/timeline.html').write_text(page('Timeline', '/research/timeline', timeline(data), SCRIPTS))
+    (ROOT/'web/tests.html').write_text(page('The six tests in full', '/research/evidence', structured_results(n)))
     render_collection(page)
     apply_shell(ROOT)
-    print('Rendered the main pages, five dossiers and the shared page shell.')
+    print('Rendered the question, evidence, timeline and report pages with the shared page shell.')
 
 
 if __name__ == '__main__':

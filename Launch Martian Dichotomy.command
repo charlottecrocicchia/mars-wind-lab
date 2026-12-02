@@ -1,9 +1,9 @@
 #!/bin/zsh
 set -e
 cd "${0:A:h}"
-if [[ ! -x .venv/bin/python ]]; then
+if ! .venv/bin/python -c 'import uvicorn, marswind' 2>/dev/null; then
   print 'First start: preparing the local Python environment. This takes a few minutes.'
-  python3 -m venv .venv
+  [[ -x .venv/bin/python ]] || python3 -m venv .venv
   .venv/bin/python -m pip install --quiet -e .
 fi
 print 'Martian Dichotomy : http://127.0.0.1:8765'
