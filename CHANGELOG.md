@@ -1,5 +1,16 @@
 # Change log
 
+## 2 December 2026 — Site redesign and project name
+
+No numerical result, protocol or saved output changed.
+
+- Renamed the project to **Martian Dichotomy** in the README, citation file, launchers and package metadata. The Python module stays `marswind` so recorded code paths and checksums remain valid.
+- Rebuilt the overview: the question, a data-derived map of the magnetic contrast, the two competing explanations, the six tests at a glance with their verdicts, and a three-tier summary of the evidence.
+- Replaced the four-entry navigation with Overview, The six tests, Atlas, Reports, Sources and Method. The former Explore page became Reports and now lists the six follow-up studies with their outcomes.
+- Moved every page to one light, readable theme (`web/site.css`) applied by a shared shell in `scripts/research/site_layout.py`; charts and the atlas magnetic layer were recoloured to match.
+- Added `Start Martian Dichotomy.bat` for Windows and made both launchers prepare the environment on first start and open the browser.
+- Pointed repository links to `charlottecrocicchia/martian-dichotomy`.
+
 ## 28 September 2026 — Evidence, follow-ups and a clearer research site
 
 ### Research

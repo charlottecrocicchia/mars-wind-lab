@@ -71,7 +71,7 @@ def test_site_starts_without_importing_atmospheric_modules():
         "assert TestClient(app).get('/research/thermal').status_code == 200; "
         "assert not {'marswind.mcd','marswind.analysis','marswind.motion'} & sys.modules.keys()"],
         cwd=ROOT,check=True)
-    launcher=(ROOT/'Launch Mars Wind.command').read_text()
+    launcher=(ROOT/'Launch Martian Dichotomy.command').read_text()
     assert 'build_mcd' not in launcher
     client=TestClient(app)
     for path in ['/research/comparison','/research/files/comparison/evidence.json',
@@ -95,7 +95,7 @@ def test_navigation_has_the_same_destinations_on_all_pages():
     import sys;sys.path.insert(0,str(ROOT/'scripts/research'))
     from site_layout import DESTINATIONS
     expected=[url for url,_ in DESTINATIONS]
-    assert len(expected)==4
+    assert len(expected)==6
     for path in (ROOT/'web').rglob('*.html'):
         parser=Navigation();parser.feed(path.read_text())
         assert parser.links==expected,path

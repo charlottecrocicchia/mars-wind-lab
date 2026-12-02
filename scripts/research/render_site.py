@@ -10,7 +10,7 @@ import json
 import re
 from pathlib import Path
 
-from site_layout import navigation
+from site_layout import navigation, apply_shell
 
 ROOT = Path(__file__).resolve().parents[2]
 D = ROOT/'research/discriminating'
@@ -134,56 +134,60 @@ def test_cards(n):
     return html+'</div>'
 
 
-def followup_status():
-    mixture = json.loads((ROOT/'research/followup/mixture/summary.json').read_text())
-    examples = [r for r in mixture['median_examples'] if r['hemisphere'] == 'South']
-    coherent = [r for r in examples if not r['input_already_cancellation_corrected']]
-    corrected = [r for r in examples if r['input_already_cancellation_corrected']]
-    def bounds(rows):
-        values = [r['solid_carrier_fraction_in_source']*100 for r in rows]
-        return f'{min(values):.2f}–{max(values):.2f}%'
-    return f'''<section id="followups" class="meaning"><p class="eyebrow">FOLLOW-UP RESULTS · SURFACE SUPPORT AND CRUSTAL MATERIALS</p><h2>What the latest comparisons can resolve</h2>
-<p><strong>The surface-based designs have reached a limit with the present inputs.</strong> Arabia matching lacks balanced coverage; the boundary comparison lacks enough supported blocks; source depth has no stable association with surface age under the declared sensitivities. We pause repeating these designs. This does not establish that surface geology is uninformative, that resurfacing is absent, or that excavation is preferred.</p>
-<div class="download-links"><a href="/assets/reading/arabia_preflight.html">Arabia support checks</a><a href="/assets/reading/boundary_walk.html">Boundary and 23-cell decomposition</a><a href="/assets/reading/depth_age.html">Source depth and surface age</a><a href="/assets/reading/rapid_bodies.html">Rapidly cooled bodies</a></div>
-<p><strong>A light crust can carry remanence in declared material scenarios.</strong> With a 2,900 kg/m³ matrix, empty pores, the same density and source volume, and efficient single-domain magnetite, the southern coherent cylinder target ({coherent[0]['target_a_m']:.2f} A/m) needs {bounds(coherent)} magnetite by solid volume and about 14% porosity. The target already corrected for Poisson cancellation ({corrected[0]['target_a_m']:.0f} A/m) needs {bounds(corrected)} and about 16–17% porosity. These are conditional balances, not measured deep-crust abundances or demonstrated stable pore space.</p>
-<a href="/assets/reading/density_remanence.html">Density–remanence calculation, assumptions and reproducible outputs →</a>
-<p><strong>Recording time and reversal rate remain coupled.</strong> The <a href="/assets/reading/rapid_bodies.html">body calculation</a> quantifies rapid acquisition and correlated stack polarities. The <a href="/assets/reading/reversal_identifiability.html">synthetic identifiability test</a> finds identical orbital fields for distinct reversal histories when acquisition clocks can change. Independently dated acquisition breaks this particular ambiguity in an ideal control; no Martian reversal date is inferred.</p></section>'''
+TEST_META = {
+    '1': ('Surface age', 'record'), '2': ('Cooling time at depth', 'record'), '3': ('Magnetization budget', 'record'),
+    '4': ('Reversals during cooling', 'record'), '5': ('Orbit versus ground', 'observation'), '6': ('Crustal thickness', 'structure')}
+BEARS = {'record': 'Recording and preservation', 'observation': 'What the orbital map can resolve', 'structure': 'Crustal structure behind both explanations'}
+VERDICT_LABEL = {'supports': 'Supports the recording idea', 'weakens': 'Weakens a scenario', 'constrains': 'Adds a constraint', 'undecided': 'Not decisive'}
+
+
+def test_rows(n):
+    rows = ''
+    for num, question, result, kind, conclusion, fig in test_definitions(n):
+        short, axis = TEST_META[num]
+        rows += f'''<li class="test-row"><span class="test-index">{num}</span><div class="test-body"><p class="test-topic">{escape(short)} <span class="axis axis-{axis}">{escape(BEARS[axis])}</span></p><h3>{escape(question)}</h3><p class="test-answer">{escape(conclusion)}</p><details><summary>Numbers behind this answer</summary><p>{escape(result)}</p><a href="/research/tests#test-{num}">Method, figure and limits →</a></details></div><span class="chip chip-{kind}">{VERDICT_LABEL[kind]}</span></li>'''
+    return f'<ol class="test-list">{rows}</ol>'
 
 
 def home(n):
-    return f'''<section class="report-hero"><p class="eyebrow">A PERSONAL RESEARCH PROJECT · MARS · UPDATED 28 SEPTEMBER 2026</p><h1>Mars has a magnetic south and a quiet north. We test why.</h1>
-<p class="lead">The southern highlands carry strong magnetic anomalies. The northern lowlands have weaker magnetic anomalies on average. Two explanations compete: the ancient magnetic field itself was stronger over the south, or the same field was recorded and preserved differently on each side. This site runs concrete, reproducible tests on public data and states what each one says.</p>
-<div class="button-row"><a class="button" href="#tests">Read the six results</a><a class="button secondary" href="/research/method">How we work →</a></div></section>
+    return f'''<section class="home-hero"><p class="eyebrow">Personal research project · Charlotte Crocicchia · snapshot of 28 September 2026</p>
+<h1>Why did the south of Mars keep a magnetic record that the north did not?</h1>
+<p class="lead">The southern highlands carry strong crustal magnetic anomalies; the northern lowlands are much quieter on average. Either the ancient field itself differed between hemispheres, or the same field was recorded and preserved differently on each side. This project turns that question into declared numerical tests on public data and reports what each one can and cannot decide.</p>
+<div class="button-row"><a class="button" href="#six-tests">The six tests at a glance</a><a class="button secondary" href="#standing">Where the evidence stands</a></div></section>
 
-<section class="facts"><h2>Three results from the current data and models</h2><div class="fact-grid">
-<article><b>{f(n["ratio_boundary_150"])}×</b><p>The southern mean field is {f(n["ratio_boundary_150"])} times the northern mean at 150 km altitude. Changing how the two sides are defined moves this ratio between {f(n["ratio_min"])} and {f(n["ratio_max"])}; it never goes away.</p></article>
-<article><b>{f(n["thick_contrast_range"][0],0)}–{f(n["thick_contrast_range"][1],0)} km</b><p>The southern crust is thicker by this range across the declared density scenarios. This is our own gravity inversion, checked against the published archive to within {f(n["validation_rms"])} km.</p></article>
-<article><b>×{f(n["zh_ratio_h"],0)} / ×{f(n["in_ratio"],0)}</b><p>At the two sites where the field has been measured on the ground, the orbital model continued to the surface is about {f(n["zh_ratio_h"],0)} times too high at Zhurong and {f(n["in_ratio"],0)} times too low at InSight. Orbital models do not reliably resolve a local point field at the surface.</p></article>
-</div></section>
+<figure class="hero-map"><img src="/assets/images/magnetic-dichotomy.svg" alt="Map of Mars showing crustal magnetic field strength at 150 km altitude: strong anomalies concentrate south of the dashed dichotomy boundary, the northern lowlands are mostly weak."><figcaption><span class="map-stat"><b>{f(n["ratio_boundary_150"])}×</b> stronger mean field south of the boundary at 150 km altitude ({f(n["ratio_min"])}–{f(n["ratio_max"])}× across the tested boundary definitions).</span> <span class="credit">Scalar field magnitude from the Langlais et al. (2019) degree-134 model (<a href="https://doi.org/10.1029/2018JE005854">10.1029/2018JE005854</a>, Zenodo 3876714, CC BY 4.0) on the project's 2° display grid; dashed line: dichotomy boundary of Andrews-Hanna et al. (2008, <a href="https://doi.org/10.1038/nature07011">10.1038/nature07011</a>). This is the resolved orbital field today, not an ancient dynamo-intensity ratio. Project-generated figure; <a href="/research/data">explore it in the atlas</a>.</span></figcaption></figure>
 
-<section class="idea"><h2>The idea under test</h2><p>Our working hypothesis is that <strong>the magnetic dichotomy is mostly an archive effect</strong>: the north lost or never kept its record because its surface is younger, was reworked by impacts and volcanism, or cooled at the wrong time, while the south kept an old record. The alternative is that the dynamo itself produced a stronger field over the southern hemisphere. The tests below ask what the rocks, the heat and the measurements allow.</p></section>
+<section class="two-ideas"><h2>Two ways to produce this map</h2><p class="section-lead">They are not exclusive. The project's working hypothesis is the second one, an archive effect; the tests ask what each explanation would require from the rocks, the heat and the measurements.</p>
+<div class="idea-pair"><article class="idea-card field"><p class="idea-tag">Explanation A</p><h3>The field differed</h3><p>The dynamo produced a stronger or longer-lived field over the southern hemisphere, for example through a hemispheric dynamo. The northern crust would then be weak because it was magnetized weakly, even where it is old.</p></article>
+<article class="idea-card record"><p class="idea-tag">Explanation B</p><h3>The record differed</h3><p>A similar field was recorded and kept differently: the north was resurfaced by impacts, volcanism or water, heated after the dynamo stopped, or cooled at the wrong time, while the south kept an old record. This requires the southern crust to have acquired and retained very strong magnetization.</p></article></div></section>
 
-{followup_status()}
+<section class="how-steps"><h2>How each test is built</h2><ol class="steps"><li><b>Declare</b><span>Question, assumptions and support criterion are written in the repository before the run.</span></li><li><b>Compute</b><span>Original code on public, attributed data; one command reproduces the outputs.</span></li><li><b>Check</b><span>Implementations are verified on analytic or synthetic cases, then audited.</span></li><li><b>Qualify</b><span>The verdict concerns the tested scenario only. A test that fails its support criterion is a result, not a geological conclusion.</span></li></ol><p class="more"><a href="/research/method">Full method, inputs and verdict rules →</a></p></section>
 
-<section id="tests" class="tests"><h2>Six tests, six answers</h2><p class="section-lead">Each test was declared in this repository before it was run, uses only public data, and can be reproduced with one command. Verdicts are about the tested scenario, not about the origin of the dichotomy as a whole. An <a href="/research/dossiers/audit">internal implementation audit</a> of the first run found two implementation errors and three over-statements; the numbers below come from the corrected build.</p>{test_cards(n)}</section>
+<section id="six-tests"><h2>The six tests at a glance</h2><p class="section-lead">Each line gives the question, the short answer and the verdict. Open “Numbers behind this answer” for the values, or the test page for figures and limits. An <a href="/research/dossiers/audit">internal implementation audit</a> found two implementation errors and three over-statements in the first run; these are the corrected numbers.</p>{test_rows(n)}</section>
 
-<section class="meaning"><h2>What this means so far</h2><ol>
-<li><strong>Surface age predicts part of the map, but leaves a hemispheric association.</strong> On both sides of the boundary the field falls with surface epoch: the global Early Noachian mean is {f(n["eN_all"],0)} nT against {f(n["lH_all"],0)} nT for Late Hesperian terrain. Yet at equal epoch the north remains two to four times weaker, except for a small Early Noachian sample. Fourteen of its 23 cells lie in Xanthe–Chryse; the <a href="/assets/reading/boundary_walk.html">regional decomposition and boundary transects</a> document the limited support. These field summaries back-transform the area-weighted mean logarithm. This predictive comparison does not determine how much resurfacing caused the contrast.</li>
-<li><strong>The tested slow-cooling histories show strong median cancellation.</strong> Deep crust cools through its blocking range over hundreds of millions of years. With randomly timed reversals every 0.67 Myr, the retained fraction at 30 km is about {n["coh_30_poisson_fast"]*100:.0f}%; perfectly periodic reversals would leave far less. Under these assumptions, retaining strong sources requires more initial remanence or a different recording history. Faster cooling is one candidate; the calculation does not make it unique.</li>
-<li><strong>Early cooling at depth depends on the assumed history.</strong> At 30 km, {n["south_mag_30_frac_41"]*100:.0f}% of the accepted southern histories cross the magnetite Curie point before 4.1 Ga and {n["south_mag_30_always"]*100:.0f}% start below it, leaving earlier acquisition unresolved. Some deeper histories also cross early. These ensemble frequencies establish neither a hard depth boundary nor a probability for Mars.</li>
-<li><strong>The magnetization budget is demanding in the tested geometry.</strong> Several amperes per metre over 20 km in a declared cylinder scenario; the numbers depend on that geometry and on the cap sizes of the source model, so they are a comparison scale, not a rock-type verdict.</li>
-<li><strong>The crustal dichotomy is robust in sign; its size is not.</strong> Correcting the inversion for a laterally variable crust density changes the thickness contrast from {f(n["thick_eq"],0)} km to {f(n["thick_gs"],0)} km. Every origin model calibrated to a fixed contrast inherits this uncertainty.</li>
-</ol></section>
+<section id="standing" class="standing"><h2>Where the evidence stands</h2><p class="section-lead">Measurements, conditional model outputs and open questions are kept apart. Summary of the <a href="/assets/reading/state_of_evidence.html">state of evidence</a>, which links every number to its report.</p>
+<div class="standing-grid"><article class="tier tier-established"><h3>Established within the stated comparisons</h3><ul>
+<li>The orbital contrast persists across every tested hemisphere definition ({f(n["ratio_min"])}–{f(n["ratio_max"])}× at 150 km).</li>
+<li>The crust is thicker in the south in every density scenario, but by {f(n["thick_contrast_range"][0])}–{f(n["thick_contrast_range"][1])} km depending on density.</li>
+<li>Continuing the orbital model to the surface fails locally at both ground sites, in opposite directions.</li></ul></article>
+<article class="tier tier-conditional"><h3>Conditional on the declared models</h3><ul>
+<li>Slow cooling under a reversing field cancels most of the record (median about {n["coh_30_poisson_fast"]*100:.0f}% retained at 30 km).</li>
+<li>Rapidly cooled bodies can keep most of theirs: a 3 km body in a 300 °C host retains 76% at the simulated median.</li>
+<li>Early deep acquisition depends on the thermal and mineral assumptions.</li>
+<li>Crustal density allows the required magnetization only for some mineral and porosity combinations.</li></ul></article>
+<article class="tier tier-open"><h3>Not resolved by the present comparisons</h3><ul>
+<li>An age-controlled discontinuity at the boundary: Arabia matching and boundary transects fail their support checks.</li>
+<li>A supported relation between source depth and surface age.</li>
+<li>A reversal chronology: distinct reversal histories produce identical synthetic orbital fields when acquisition times are free.</li></ul></article></div>
+<p class="standing-note">Taken together: recording and preservation remain plausible contributors, and the calculations do not exclude a hemispheric difference in the ancient field. The work constrains possible histories; it does not establish a unique origin of the dichotomy.</p></section>
 
-<section class="next"><h2>What would reduce the ambiguity</h2><ul>
-<li>Local magnetic surveys on Early Noachian terrain <em>north</em> of the boundary, with matched southern sites and geological context. A single point measurement would not establish a hemispheric source contrast.</li>
-<li>Oriented, dated samples from a strong southern anomaly, to measure the carrier mineral and the cooling rate directly.</li>
-<li>Southern seismology combined with composition and gravity, to reduce the density–thickness ambiguity.</li>
-<li>A reversal chronology for the Martian dynamo between 4.5 and 3.7 Ga; recording predictions depend on reversal statistics, acquisition history and the duration of dynamo activity.</li>
-</ul></section>
+<section class="next-measure"><h2>What would reduce the ambiguity</h2><div class="measure-grid">
+<p><b>Local surveys on old northern terrain</b> with matched southern sites, to separate unresolved local sources from the large-scale orbital contrast.</p>
+<p><b>Southern seismology with gravity and composition</b>, to reduce the density–thickness ambiguity.</p>
+<p><b>Dated, oriented samples</b> that constrain acquisition times and polarity sequences.</p>
+<p><b>Carrier and cooling-history measurements</b> tied to a mapped anomaly.</p></div></section>
 
-<section class="idea" id="state"><p class="eyebrow">SYNTHESIS · 28 SEPTEMBER 2026</p><h2>Where the evidence stands</h2><p>The synthesis now includes six follow-ups and an internal implementation review. Rapid acquisition can preserve individual bodies; correlations in the shared field control how a stack combines. A synthetic counterexample shows that a changing reversal rate and different acquisition times can produce identical orbital fields. These results constrain combinations of histories and materials without selecting the origin of the dichotomy or dating a dynamo transition.</p><div class="button-row"><a class="button" href="/assets/reading/state_of_evidence.html">Read where the evidence stands →</a><a class="button secondary" href="/assets/reading/rapid_bodies.html">Rapidly cooled bodies →</a></div></section>
-<section class="explore"><h2>Follow the investigation</h2><nav class="overview-paths" aria-label="Explore the project"><a href="/research/method">How we work <b>↗</b><small>Inputs, protocol, checks and verdicts</small></a><a href="/research/tests">Results <b>↗</b><small>Six tests with methods and limits</small></a><a href="/research/explore">Explore <b>↗</b><small>Atlas, workshops and five reading dossiers</small></a></nav></section>'''
+<section class="doors"><h2>Go further</h2><nav class="door-grid" aria-label="Sections of the site"><a href="/research/tests"><b>The six tests</b><span>Method, tables, figures and limits for each test.</span></a><a href="/research/data"><b>Atlas</b><span>Magnetic field, topography, crust, geology and meteorite source candidates on one map.</span></a><a href="/research/explore"><b>Reports</b><span>Six follow-up studies, five reading dossiers, interactive workshops and the archive.</span></a><a href="/research/library"><b>Sources</b><span>The literature catalogue with reading depth and notes.</span></a><a href="/research/method"><b>Method</b><span>Inputs, protocols, checks and how verdicts are worded.</span></a></nav></section>'''
 
 
 def results(n):
@@ -205,9 +209,9 @@ def results(n):
         return f'<figure class="result-figure"><img src="/research/files/discriminating/{name}.png" alt="{escape(caption)}" loading="lazy"><figcaption>{escape(caption)} · <a href="/research/files/discriminating/{name}.svg">SVG</a></figcaption></figure>'
     def downloads(*files):
         return '<div class="download-links">'+''.join(f'<a href="/research/files/discriminating/{x}" download>{x} ↓</a>' for x in files)+'</div>'
-    return f'''<div class="page-intro"><p class="eyebrow">RESULTS · SIX DISCRIMINATING TESTS · REPRODUCIBLE WITH ONE COMMAND</p><h1>What we tested, how, and what came out.</h1>
-<p class="lead">Every test below was declared in this repository before it was run (not externally preregistered). Inputs are public datasets; the code is in this repository; the outputs, figures and checksums are in <code>research/discriminating/</code>. Start with <a href="/research/method">How we work</a>, then read the <a href="/assets/reading/discriminating_tests.html">full written report</a> and the <a href="/assets/reading/discriminating_audit.html">audit</a> that led to the corrected build.</p>
-<nav class="result-jumps" aria-label="Tests"><a href="#test-1">1 · Age</a><a href="#test-2">2 · Cooling time</a><a href="#test-3">3 · Magnetization</a><a href="#test-4">4 · Reversals</a><a href="#test-5">5 · Ground truth</a><a href="#test-6">6 · Crust</a></nav></div>
+    return f'''<div class="page-intro"><p class="eyebrow">The six tests · reproducible with one command</p><h1>What was tested, how, and what came out.</h1>
+<p class="lead">Every test below was declared in this repository before it was run (not externally preregistered). Inputs are public datasets; the code is in this repository; the outputs, figures and checksums are in <code>research/discriminating/</code>. Start with the <a href="/research/method">method</a>, then read the <a href="/assets/reading/discriminating_tests.html">full written report</a> and the <a href="/assets/reading/discriminating_audit.html">audit</a> that led to the corrected build.</p>
+</div><nav class="result-jumps" aria-label="Tests"><a href="#test-1">1 · Age</a><a href="#test-2">2 · Cooling time</a><a href="#test-3">3 · Magnetization</a><a href="#test-4">4 · Reversals</a><a href="#test-5">5 · Ground truth</a><a href="#test-6">6 · Crust</a></nav>
 
 <section class="test-detail" id="test-1"><span class="test-number">Test 1</span><h2>Does surface age predict magnetic strength better than structure or hemisphere?</h2>
 <p><b>Why.</b> If the magnetic dichotomy is an archive effect, the age of the surface should carry information that crustal thickness, relief and even the hemisphere itself do not.</p>
@@ -279,16 +283,17 @@ def structured_results(n):
 
 def page(title, active, body, scripts=''):
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Martian dichotomy</title><link rel="stylesheet" href="/assets/research.css?v=design1"><link rel="stylesheet" href="/assets/workspace.css?v=20260927-design"><link rel="stylesheet" href="/assets/report.css?v=20260928">{scripts}</head><body class="workspace"><a class="skip" href="#content">Skip to content</a><header class="workspace-header"><a class="wordmark" href="/"><i aria-hidden="true"></i><span>Martian dichotomy<small>CHARLOTTE CROCICCHIA</small></span></a>{navigation(active)}</header><main id="content" class="overview report">{body}</main><footer><span>Charlotte Crocicchia · Mars research<br>Public data, original calculations, stated limits.</span><a href="https://github.com/charlottecrocicchia-netizen/mars-wind-lab">Code, methods &amp; provenance ↗</a></footer></body></html>'''
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Martian dichotomy</title><link rel="stylesheet" href="/assets/research.css?v=design1"><link rel="stylesheet" href="/assets/workspace.css?v=20260927-design"><link rel="stylesheet" href="/assets/report.css?v=20260928">{scripts}</head><body class="workspace"><a class="skip" href="#content">Skip to content</a><header class="workspace-header"><a class="wordmark" href="/"><i aria-hidden="true"></i><span>Martian dichotomy<small>CHARLOTTE CROCICCHIA</small></span></a>{navigation(active)}</header><main id="content" class="overview report">{body}</main><footer><span>Charlotte Crocicchia · Mars research<br>Public data, original calculations, stated limits.</span><a href="https://github.com/charlottecrocicchia/martian-dichotomy">Code, methods &amp; provenance ↗</a></footer></body></html>'''
 
 
 def render():
     n = numbers()
-    (ROOT/'web/home.html').write_text(page('Questions & answers', '/', home(n)))
+    (ROOT/'web/home.html').write_text(page('Overview', '/', home(n)))
     (ROOT/'web/tests.html').write_text(page('Results', '/research/tests', structured_results(n)))
     from render_collection import render as render_collection
     render_collection(page)
-    print('Rendered four main pages, five dossiers and preserved-page navigation.')
+    apply_shell(ROOT)
+    print('Rendered the main pages, five dossiers and the shared page shell.')
 
 
 if __name__ == '__main__':

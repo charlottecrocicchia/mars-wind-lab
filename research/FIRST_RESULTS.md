@@ -4,7 +4,7 @@
 
 **Executed analysis · 24 September 2026 · Exploratory, not a joint origin inference.**
 
-The calculations now connect real public products. They test consistency and sensitivity; they do not identify the mechanism that formed the dichotomy. The [saved numerical results](data/results.json), [input manifest](data/manifest.json), [source registry](https://github.com/charlottecrocicchia-netizen/mars-wind-lab/blob/main/scripts/data/sources.json) and [pipeline](https://github.com/charlottecrocicchia-netizen/mars-wind-lab/blob/main/scripts/data/build.py) accompany this note.
+The calculations now connect real public products. They test consistency and sensitivity; they do not identify the mechanism that formed the dichotomy. The [saved numerical results](data/results.json), [input manifest](data/manifest.json), [source registry](https://github.com/charlottecrocicchia/martian-dichotomy/blob/main/scripts/data/sources.json) and [pipeline](https://github.com/charlottecrocicchia/martian-dichotomy/blob/main/scripts/data/build.py) accompany this note.
 
 ## What is available
 

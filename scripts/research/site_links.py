@@ -7,7 +7,7 @@ from urllib.parse import quote, unquote, urlsplit, urlunsplit
 from reading_collection import PAGES
 
 ROOT = Path(__file__).resolve().parents[2]
-GITHUB = 'https://github.com/charlottecrocicchia-netizen/mars-wind-lab/blob/main/'
+GITHUB = 'https://github.com/charlottecrocicchia/martian-dichotomy/blob/main/'
 ROUTES = {
     'docs/SCIENTIFIC_METHOD.md': '/research/method',
     'research/NEXT_TEST_PROTOCOLS.md': '/research/method#next-tests',

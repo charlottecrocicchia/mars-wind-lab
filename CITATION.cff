@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "Please cite this repository and the exact commit used. Cite the original publications and datasets separately for their measurements and methods."
 type: software
-title: "Martian Dichotomy — Mars Wind Lab"
+title: "Martian Dichotomy"
 authors:
   - family-names: Crocicchia
     given-names: Charlotte
-repository-code: "https://github.com/charlottecrocicchia-netizen/mars-wind-lab"
-url: "https://github.com/charlottecrocicchia-netizen/mars-wind-lab"
+repository-code: "https://github.com/charlottecrocicchia/martian-dichotomy"
+url: "https://github.com/charlottecrocicchia/martian-dichotomy"
 abstract: "A personal research workspace connecting Martian geology, crustal structure, thermal evolution and magnetic recording through attributed observations, original numerical tests and an interactive atlas. Scientific conclusions remain conditional on the declared assumptions."
 keywords:
   - Mars

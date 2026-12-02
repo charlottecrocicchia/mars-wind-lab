@@ -48,7 +48,7 @@ def render(data):
 </section>
 <section class="dynamo-source-trail" aria-labelledby="sourceTitle"><h2 id="sourceTitle">What has actually been checked?</h2><p>This is a targeted assessment of a supplied research synthesis. A test design is our proposal, not a result attributed to its cited authors. Reading depth below describes this assessment and does not update the separate library catalog.</p><details id="dynamoSources" class="method-drawer"><summary>Inspect all {len(data['sources'])} source records and reading limits</summary><ul class="dynamo-source-list">{source_cards}</ul></details></section>
 <div class="next-step"><span>Continue with</span><a href="/research/tests">Completed calculations →</a><a href="/assets/reading/dynamo_tests.html">Assessment and priorities →</a><a href="/research/files/dynamo/tests.json" download>Register · JSON ↓</a><a href="/research/files/dynamo/tests.csv" download>Register · CSV ↓</a></div>
-</main><footer><span>A personal research project by Charlotte Crocicchia.<br>Original test designs · targeted source assessment · updated {e(data['updated'])}.</span><a href="https://github.com/charlottecrocicchia-netizen/mars-wind-lab">GitHub ↗</a></footer></body></html>
+</main><footer><span>A personal research project by Charlotte Crocicchia.<br>Original test designs · targeted source assessment · updated {e(data['updated'])}.</span><a href="https://github.com/charlottecrocicchia/martian-dichotomy">GitHub ↗</a></footer></body></html>
 '''
     output = io.StringIO(newline='')
     fields = ['id', 'group', 'title', 'role', 'execution_status', 'claim', 'test', 'required_inputs', 'discriminator', 'limits', 'building_block', 'sources', 'results_url']

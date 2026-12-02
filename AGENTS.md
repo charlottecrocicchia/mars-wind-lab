@@ -1,4 +1,4 @@
-# Mars Wind Lab — source and data boundaries
+# Martian Dichotomy — source and data boundaries
 
 - Keep all project-authored website content, interface labels, source notes, exports and GitHub documentation in English. The conversation with the owner may remain in French.
 - Implement project-specific analysis independently from published scientific methods and authorized inputs.

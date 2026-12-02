@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "marswind-lab"
+name = "martian-dichotomy"
 version = "0.6.0"
 description = "A sourced research workspace for the Martian dichotomy"
 requires-python = ">=3.11"
